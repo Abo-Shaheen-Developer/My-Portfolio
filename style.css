@@ -997,7 +997,7 @@ html:not(.no-effects) .project-card__button:hover {
 /* شريط أزرار التواصل: موبايل (الأساس) 3 أعمدة */
 .social-bar {
     display: grid;                                       /* شبكة */
-    grid-template-columns: repeat(3, minmax(0, 1fr));    /* 3 أزرار في الصف */
+    grid-template-columns: repeat(4, 1fr);   
     gap: 6px;                                            /* مسافة بين الأزرار */
     width: min(100%, 640px);                             /* أقصى عرض 640px */
     margin-inline: auto;                                 /* توسيط */
@@ -1032,10 +1032,9 @@ html:not(.no-effects) .project-card__button:hover {
 
 /* ألوان أزرار التواصل */
 .social-bar__button--youtube { --accent: #ff0000; }      /* يوتيوب: أحمر */
-.social-bar__button--tiktok { --accent: #25f4ee; }       /* تيك توك: تركواز */
-.social-bar__button--instagram { --accent: #e4405f; }    /* إنستجرام: وردي */
 .social-bar__button--github { --accent: #8b5cf6; }       /* جيت هاب: بنفسجي */
 .social-bar__button--linkedin { --accent: #0a66c2; }     /* لينكد إن: أزرق */
+.social-bar__button--facebook { --accent: #1877f2; }     /* فيسبوك: أزرق */
 
 /* تعبئة اللون من تحت لفوق عند الهوفر */
 .social-bar__button::before {
@@ -1578,7 +1577,7 @@ html.theme-dark .floating-toolbar__button {
         animation: none;                                 /* بدون لمعان */
         opacity: var(--hi);                              /* ظاهرة */
     }
-
+    
     /* الهيرو يتحرك مع الصفحة بدل ما يثبت */
     .hero {
         position: static;                                /* بدون تثبيت */
@@ -1667,7 +1666,7 @@ html.theme-dark .floating-toolbar__button {
     }
 
     .social-bar {
-        grid-template-columns: repeat(5, minmax(0, 1fr)); /* ≥701px: 5 أزرار في صف واحد */
+        grid-template-columns: repeat(4, minmax(0, 1fr)); /* ≥701px: 4 أزرار في صف واحد */
         border-radius: 40px;                             /* ≥701px: حواف أكبر */
     }
 
@@ -1687,7 +1686,7 @@ html.theme-dark .floating-toolbar__button {
 /* ---------- حتى 700px (موبايل): أزرار التواصل الخمسة في صف واحد ---------- */
 @media (max-width: 700px) {
     .social-bar {
-        grid-template-columns: repeat(5, minmax(0, 1fr)); /* ≤700px: 5 أزرار في صف */
+        grid-template-columns: repeat(4, minmax(0, 1fr)); /* ≤700px: 4 أزرار في صف */
         gap: 4px;                                        /* ≤700px: مسافة صغيرة */
         width: 100%;                                     /* ≤700px: عرض كامل */
         padding: 5px;                                    /* ≤700px: حشو صغير */

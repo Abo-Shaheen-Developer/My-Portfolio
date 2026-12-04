@@ -36,8 +36,7 @@
             },
             social: {
                 youtube: "https://youtube.com/@abo.shaheen.developer", // رابط YouTube
-                tiktok: "", // رابط TikTok
-                instagram: "https://www.instagram.com/abo.shaheen.developer/", // رابط Instagram
+                facebook: "https://www.facebook.com/profile.php?id=61596634078903", // رابط Facebook
                 github: "https://github.com/Abo-Shaheen-Developer", // رابط GitHub
                 linkedin: ""                 // رابط LinkedIn
             }
@@ -462,7 +461,7 @@
             parallax.push({ body: dust, speed: settings.dust.speed });
         }
 
-        // من يفضّل تقليل الحركة: ثابتين في أماكنهم 
+        // من يفضّل تقليل الحركة: ثابتين في أماكنهم
         if (reducedMotionQuery.matches) return;
 
         // ---------- الحركة مع السكرول ----------
