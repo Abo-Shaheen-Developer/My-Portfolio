@@ -47,92 +47,66 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Playwrite+DK+Loopet:wght@100..400&family=Rubik:wght@300..900&display=swap">
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playwrite+DK+Loopet:wght@100..400&family=Rubik:wght@300..900&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <link rel="stylesheet" href="style.css?v=3">
-    <link rel="preload" as="image" href="img/me2.webp" type="image/webp" fetchpriority="high">
+    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="preload" as="image" href="img/me3.webp" type="image/webp" fetchpriority="high">
 </head>
 
 <body>
-    <div class="cosmos" aria-hidden="true">
-        <div class="cosmos__nebulae"></div>
-        <canvas class="cosmos__dust"></canvas>
-        <div class="cosmos__body cosmos__body--galaxy"><div class="cosmos__tilt"><canvas class="cosmos__canvas"></canvas></div></div>
-        <div class="cosmos__body cosmos__body--saturn"><div class="cosmos__tilt"><canvas class="cosmos__canvas"></canvas></div></div>
+    <!-- ===== الخلفية التقنية: شبكة + أرقام 0 و 1 نازلة + مقتطفات كود (بيرسمها script.js) ===== -->
+    <div class="tech-bg" aria-hidden="true">
+        <div class="tech-bg__grid"></div>
+        <div class="tech-bg__glow"></div>
+        <div class="tech-bg__fx">
+        <canvas class="tech-bg__digits"></canvas>
+        <span class="tech-bg__snippet" style="--x:6;--y:22;--dur:24s;--delay:0s">const skill = learn("JavaScript");</span>
+        <span class="tech-bg__snippet" style="--x:62;--y:14;--dur:21s;--delay:3s">&lt;/&gt;</span>
+        <span class="tech-bg__snippet" style="--x:78;--y:46;--dur:26s;--delay:7s">print("Hello, World!")</span>
+        <span class="tech-bg__snippet" style="--x:10;--y:62;--dur:23s;--delay:11s">git commit -m "first lesson"</span>
+        <span class="tech-bg__snippet" style="--x:44;--y:84;--dur:25s;--delay:5s">function start() { return 1; }</span>
+        <span class="tech-bg__snippet" style="--x:84;--y:80;--dur:22s;--delay:9s">{ }</span>
+        <span class="tech-bg__snippet" style="--x:30;--y:8;--dur:27s;--delay:13s">npm run dev</span>
+        <span class="tech-bg__snippet" style="--x:70;--y:30;--dur:24s;--delay:15s">for (let i = 0; i &lt; 10; i++)</span>
+        <span class="tech-bg__snippet" style="--x:3;--y:44;--dur:28s;--delay:17s">=&gt; console.log("code")</span>
+        <span class="tech-bg__snippet" style="--x:52;--y:66;--dur:22s;--delay:19s">if (ready) { go(); }</span>
+        <span class="tech-bg__snippet" style="--x:20;--y:90;--dur:26s;--delay:21s">#include &lt;stdio.h&gt;</span>
+        <span class="tech-bg__snippet" style="--x:88;--y:60;--dur:23s;--delay:2s">01001000 01101001</span>
+        </div>
     </div>
-
-    <div class="stars" aria-hidden="true"></div>
 
     <header class="site-header">
         <button class="site-header__button site-header__button--home" type="button" data-nav="home"><i class="site-header__icon fa-solid fa-house" aria-hidden="true"></i><span class="site-header__label">الرئيسية</span></button>
-        <button class="site-header__button site-header__button--store" type="button" data-nav="store"><i class="site-header__icon fa-solid fa-store" aria-hidden="true"></i><span class="site-header__label">المتجر</span></button>
+        <button class="site-header__button site-header__button--store" type="button" data-nav="store"><i class="site-header__icon fa-solid fa-cart-shopping" aria-hidden="true"></i><span class="site-header__label">المتجر</span></button>
         <button class="site-header__button site-header__button--platform" type="button" data-nav="platform"><i class="site-header__icon fa-solid fa-layer-group" aria-hidden="true"></i><span class="site-header__label">المنصة</span></button>
         <button class="site-header__button site-header__button--contact" type="button" data-nav="contact"><i class="site-header__icon fa-solid fa-envelope" aria-hidden="true"></i><span class="site-header__label">تواصل معي</span></button>
+        <button class="site-header__button site-header__button--theme" type="button" aria-label="تفعيل الوضع الداكن" title="الوضع الداكن" data-action="toggle-theme"><span class="theme-switch" aria-hidden="true"><span class="theme-switch__thumb"></span><span class="theme-switch__circle theme-switch__circle--light"><svg class="theme-switch__icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8V5.2M18.5 5.5L16.8 7.2M21.2 12H18.8M18.5 18.5L16.8 16.8M12 21.2V18.8M5.5 18.5L7.2 16.8M2.8 12H5.2M5.5 5.5L7.2 7.2"/></svg></span><span class="theme-switch__circle theme-switch__circle--dark"><svg class="theme-switch__icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></span></button>
     </header>
 
     <main class="site-main">
         <!-- ===== التعريف (الصورة + الاسم + الوصف) ===== -->
         <section class="hero">
-            <h1 class="hero__title">Abo Shaheen</h1>
+            <div class="hero__text">
+                <h1 class="hero__title">Abo Shaheen</h1>
 
-            <p class="hero__subtitle">
-                مطور واجهات امامية للمواقع الإلكترونية
-                <br>
-                ومتخصص في تحويل الأفكار إلى مواقع ويب احترافيه
-            </p>
+                <p class="hero__subtitle">
+                    مطور واجهات امامية للمواقع الإلكترونية
+                    <br>
+                    ومتخصص في تحويل الأفكار إلى مواقع ويب احترافيه
+                </p>
+            </div>
 
             <div class="hero__portrait">
-                <!-- أيقونات التقنيات: تخرج من الشخص وتطفو حوله (مواضعها وألوانها في style.css) -->
-                <ul class="tech-icons">
-                    <li class="tech-icon tech-icon--react">
-                        <span class="tech-icon__entrance">
-                            <span class="tech-icon__floating"><img class="tech-icon__image" src="img/icons/react.svg" alt="react" width="58" height="58" decoding="async"></span>
-                        </span>
-                    </li>
-                    <li class="tech-icon tech-icon--nodejs">
-                        <span class="tech-icon__entrance">
-                            <span class="tech-icon__floating"><img class="tech-icon__image" src="img/icons/nodejs.svg" alt="nodejs" width="46" height="46" decoding="async"></span>
-                        </span>
-                    </li>
-                    <li class="tech-icon tech-icon--git">
-                        <span class="tech-icon__entrance">
-                            <span class="tech-icon__floating"><img class="tech-icon__image" src="img/icons/git.svg" alt="git" width="46" height="46" decoding="async"></span>
-                        </span>
-                    </li>
-                    <li class="tech-icon tech-icon--html">
-                        <span class="tech-icon__entrance">
-                            <span class="tech-icon__floating"><img class="tech-icon__image" src="img/icons/html5.svg" alt="html5" width="56" height="56" decoding="async"></span>
-                        </span>
-                    </li>
-                    <li class="tech-icon tech-icon--javascript">
-                        <span class="tech-icon__entrance">
-                            <span class="tech-icon__floating"><img class="tech-icon__image tech-icon__image--rounded" src="img/icons/javascript.svg" alt="javascript" width="50" height="50" decoding="async"></span>
-                        </span>
-                    </li>
-                    <li class="tech-icon tech-icon--typescript">
-                        <span class="tech-icon__entrance">
-                            <span class="tech-icon__floating"><img class="tech-icon__image tech-icon__image--rounded" src="img/icons/typescript.svg" alt="typescript" width="50" height="50" decoding="async"></span>
-                        </span>
-                    </li>
-                    <li class="tech-icon tech-icon--python">
-                        <span class="tech-icon__entrance">
-                            <span class="tech-icon__floating"><img class="tech-icon__image" src="img/icons/python.svg" alt="python" width="56" height="56" decoding="async"></span>
-                        </span>
-                    </li>
-                    <li class="tech-icon tech-icon--css">
-                        <span class="tech-icon__entrance">
-                            <span class="tech-icon__floating"><img class="tech-icon__image" src="img/icons/css3.svg" alt="css3" width="54" height="54" decoding="async"></span>
-                        </span>
-                    </li>
-                </ul>
-                <div class="hero__glow" aria-hidden="true" style="display:block;aspect-ratio:900/1105;background:url(img/me2.webp) center/100% 100% no-repeat"></div>
-                <div class="hero__photo" role="presentation" style="display:block;aspect-ratio:900/1105;background:url(img/me2.webp) center/100% 100% no-repeat"></div>
+                <div class="hero__photo" role="presentation"></div>
             </div>
         </section>
 
         <!-- سهم صغير يشير للأسفل (بيختفي أول ما المستخدم ينزل) -->
         <div class="scroll-hint" aria-hidden="true"><span class="scroll-hint__chevrons"><span class="scroll-hint__chevron"></span><span class="scroll-hint__chevron"></span><span class="scroll-hint__chevron"></span></span></div>
+
+        <!-- يمدّد مسافة تثبيت الهيرو عشان الصورة تفضل مكانها وتتبلور وتصغر لحد ما تختفي (بدون ما تطلع لفوق) -->
+        <div class="hero-sticky-extension" aria-hidden="true"></div>
 
         <div class="site-main__content">
             <!-- ===== المشاريع (سلايدر أفقي: أضف أي <article class="project-card"> جديد جوه .projects-slider__track) ===== -->
@@ -146,34 +120,24 @@
                             <div class="projects-slider__track">
                                 <article class="project-card">
                                     <h3 class="project-card__title">My Portfolio</h3>
-                                    <img class="project-card__image" src="img/projects/Project1.webp" alt="لقطة من موقع Abo Shaheen Portfolio" width="600" height="332" loading="lazy" decoding="async">
-                                    <p class="project-card__description">
-                                        موقعي الشخصى , اعرض عليه اعمالي وملفي التعريفي ,
-                                        <br>
-                                        تم انشاءه باستخدام لغات
-                                        <br>
-                                        (HTML , CSS , JS)
-                                    </p>
+                                    <img class="project-card__image" src="img/projects/Project1.webp" alt="لقطة من موقع Abo Shaheen Portfolio" width="1280" height="720" loading="lazy" decoding="async">
                                 </article>
 
                                 <article class="project-card">
                                     <h3 class="project-card__title">همّه</h3>
-                                    <img class="project-card__image" src="img/projects/Project2.webp" alt="لقطة من مشروع همّه" width="600" height="352" loading="lazy" decoding="async">
+                                    <img class="project-card__image" src="img/projects/Project2.webp" alt="لقطة من مشروع همّه" width="1280" height="720" loading="lazy" decoding="async">
                                     <button class="project-card__button" type="button" data-project="1">زيارة</button>
                                 </article>
 
                                 <article class="project-card">
                                     <h3 class="project-card__title">الآله الحاسبة</h3>
-                                    <img class="project-card__image" src="img/projects/Project3.webp" alt="لقطة من مشروع الآلة الحاسبة" width="320" height="320" loading="lazy" decoding="async">
-                                    <p class="project-card__description">
-                                        تصميم آله حاسبه تم انشاءه باستخدام لغات (HTML , CSS , JS)
-                                    </p>
+                                    <img class="project-card__image" src="img/projects/Project3.webp" alt="لقطة من مشروع الآلة الحاسبة" width="1280" height="720" loading="lazy" decoding="async">
                                     <button class="project-card__button" type="button" data-project="2">زيارة</button>
                                 </article>
 
                                 <article class="project-card">
                                     <h3 class="project-card__title">لعبة الألغاز</h3>
-                                    <img class="project-card__image" src="img/projects/Project4.webp" alt="لقطة من مشروع لعبة الألغاز" width="600" height="332" loading="lazy" decoding="async">
+                                    <img class="project-card__image" src="img/projects/Project4.webp" alt="لقطة من مشروع لعبة الألغاز" width="1280" height="720" loading="lazy" decoding="async">
                                     <button class="project-card__button" type="button" data-project="3">زيارة</button>
                                 </article>
                             </div>
@@ -272,13 +236,7 @@
         </div>
     </footer>
 
-    <!-- الأزرار العائمة: تبديل الثيم + إيقاف/تشغيل التأثيرات -->
-    <div class="floating-toolbar">
-        <button class="floating-toolbar__button floating-toolbar__button--theme" type="button" aria-label="تفعيل الوضع الداكن" title="تبديل الوضع" data-action="toggle-theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
-        <button class="floating-toolbar__button floating-toolbar__button--effects" type="button" aria-label="إيقاف التأثيرات" aria-pressed="false" title="إيقاف التأثيرات" data-action="toggle-effects"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i></button>
-    </div>
-
-    <script src="script.js" defer></script>
+    <script src="script.js?v=5" defer></script>
 </body>
 
 </html>

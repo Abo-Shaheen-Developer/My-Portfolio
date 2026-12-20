@@ -4,7 +4,7 @@
    1) المتغيرات          2) الأساسيات           3) الهيدر
    4) البطاقة التعريفية (Hero) + أيقونات التقنيات
    5) الأقسام (المشاريع / الخدمات / المهارات) + سلايدر المشاريع
-   6) الفوتر             7) الأزرار العائمة      8) النجوم
+   6) الفوتر             7) زر الثيم في الهيدر   8) النجوم
    9) الثيم الداكن       10) ظهور العناصر عند السكرول
    11) الحركات (Keyframes)   12) تقليل الحركة    13) التجاوب (Media Queries)
    ملاحظة: كل سطر عليه كومنت يشرحه، وفي الـ media queries الكومنت بيذكر المقاس.
@@ -18,9 +18,6 @@
     --intro-delay: .5s;                                  /* تأخير بداية كل أنيميشن الدخول عند فتح الصفحة (كل المقاسات) */
     --theme-duration: .95s;                              /* مدة تحول الثيم بين الفاتح والداكن (كل المقاسات) */
 
-    --unit: max(.3px, min(calc((100vw - 32px) * .00167), calc((100svh - 340px) * .00168), .92px)); /* وحدة التناسب: بتتحسب من عرض وارتفاع الشاشة معًا فيظهر الهيرو كله دايمًا (موبايل / تابلت بالطول) */
-    --hero-text-width: clamp(260px, 36vw, 420px);        /* عرض عمود الاسم والوصف في الهيرو */
-
     --font-body: "Rubik", sans-serif;                    /* خط النصوص العامة */
     --font-brand: "Playwrite DK Loopet", cursive;        /* خط الاسم / الشعار */
 
@@ -31,7 +28,6 @@
     --surface-card: rgba(255, 255, 255, .616);           /* لون البطاقات الفاتحة داخل الأقسام */
     --surface-panel: rgba(255, 255, 255, .555);          /* لون لوحة المهارات والعناوين */
 
-    --section-glow: 0 100px 1000000px rgb(1, 90, 255);   /* توهج أزرق خلف لوحة المهارات */
     --gradient-button: linear-gradient(to left, blue, rgb(0, 153, 255)); /* تدرج أزرار الزيارة والأسهم */
     --ease-out: cubic-bezier(.22, 1, .36, 1);            /* منحنى حركة ناعم في آخره */
 
@@ -130,12 +126,13 @@ img {
     inset-block-start: 8px;                              /* مسافة 8px من الحافة العلوية */
     inset-inline: 0;                                     /* ممتد أفقيًا عشان margin:auto يوسّطه */
     z-index: 9999;                                       /* فوق كل العناصر */
-    width: min(97%, 622px);                              /* موبايل: 97% من العرض، وأقصى عرض 622px */
+    width: min(calc(97% - 12px), 610px);                 /* موبايل: أضيق بـ12px (الأزرار أضيق 3px والنص زي ما هو) */
     height: 64px;                                        /* موبايل (الأساس): ارتفاع 64px */
     margin-inline: auto;                                 /* توسيط أفقي */
     padding: 8px;                                        /* موبايل: حشو 8px */
-    display: grid;                                       /* شبكة للأزرار */
-    grid-template-columns: repeat(4, 1fr);               /* 4 أزرار بنفس العرض */
+    display: flex;                                       /* صف واحد للأزرار */
+    justify-content: center;                             /* الأزرار متوسطة في الهيدر */
+    align-items: stretch;                                /* كل الأزرار بنفس الارتفاع */
     gap: 4px;                                            /* موبايل: مسافة 4px بين الأزرار */
     background: var(--glass-bg);                         /* خلفية زجاجية */
     border: var(--glass-border);                         /* حدود زجاجية */
@@ -221,157 +218,226 @@ img {
 .site-header__button:nth-child(3) { animation-delay: calc(var(--intro-delay) + .41s); } /* الزر التالت */
 .site-header__button:nth-child(4) { animation-delay: calc(var(--intro-delay) + .49s); } /* الزر الرابع */
 
+/* الأزرار بتتقسم المساحة بالتساوي (زر الثيم بعرض ثابت في آخر الصف) */
+.site-header__button {
+    flex: 1 1 0;                                         /* كل زر ياخد نفس المساحة */
+}
+
+.site-header__button:nth-child(5) { animation-delay: calc(var(--intro-delay) + .57s); } /* زر الثيم (الخامس) */
+
+/* ----- زر الثيم: نفس زر الهيدر (نفس الارتفاع والحواف والزجاج) وجواه دايرتين: لايت فوق ودارك تحت ----- */
+.theme-switch {
+    --sw-gap: 3px;                                       /* المسافة بين الدايرتين */
+    position: relative;                                  /* مرجع للمؤشر المتحرك */
+    direction: ltr;                                      /* ترتيب ثابت: لايت شمال ودارك يمين */
+    display: grid;
+    grid-template-columns: var(--sw-d, 30px) var(--sw-d, 30px); /* الدايرتين جنب بعض */
+    gap: var(--sw-gap);
+}
+
+/* الدايرة: زجاجية زي أزرار الهيدر */
+.theme-switch__circle {
+    position: relative;
+    z-index: 1;                                          /* فوق المؤشر */
+    display: grid;
+    place-items: center;
+    width: var(--sw-d, 30px);
+    height: var(--sw-d, 30px);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .363);
+    color: rgba(255, 255, 255, .8);                      /* غير المختارة باهتة */
+    transition: color .3s ease, border-color .3s ease, background-color .3s ease;
+}
+
+/* الأيقونة (شمس / قمر) */
+.theme-switch__icon {
+    width: calc(var(--sw-d, 30px) * .56);
+    height: calc(var(--sw-d, 30px) * .56);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* الدايرة المختارة: أيقونتها أوضح */
+html:not(.theme-dark) .theme-switch__circle--light { color: #4a2a00; border-color: transparent; }
+html.theme-dark .theme-switch__circle--dark { color: #fff; border-color: transparent; }
+
+/* المؤشر: دايرة ملونة تحت الدايرة المختارة (ذهبي في الفاتح وبنفسجي في الداكن) */
+.theme-switch__thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: var(--sw-d, 30px);
+    height: var(--sw-d, 30px);
+    border-radius: 50%;
+    background: linear-gradient(160deg, #ffe08a, #ffb02e);
+    box-shadow: 0 0 10px rgba(255, 176, 46, .65), inset 0 1px 1px rgba(255, 255, 255, .7);
+    transform: translateX(0);                            /* الفاتح: شمال */
+}
+.theme-switch__thumb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #8a97ff, #4a3fe0);
+    box-shadow: 0 0 10px rgba(110, 120, 255, .7), inset 0 1px 1px rgba(255, 255, 255, .45);
+    opacity: 0;
+}
+html.theme-dark .theme-switch__thumb { transform: translateX(calc(var(--sw-d, 30px) + var(--sw-gap))); }   /* الداكن: يتحرك يمين */
+html.theme-dark .theme-switch__thumb::before { opacity: 1; }
+
+/* بدون أي هوفر على زر الثيم (لا تعبئة ولا حركة ولا تغيير ألوان) */
+.site-header__button--theme::before { display: none; }
+.site-header__button--theme:hover,
+.site-header__button--theme:active {
+    transform: none;
+    box-shadow: none;
+    color: #fff;
+}
+
+/* حلقة التركيز للكيبورد */
+[data-action="toggle-theme"]:focus-visible { outline: 2px solid #7b9cff; outline-offset: 3px; }
+
+/* الانتقال: المؤشر بحركة نابضة خفيفة */
+html.theme-switching .theme-switch__thumb {
+    transition-property: transform;
+    transition-duration: .6s;
+    transition-timing-function: cubic-bezier(.34, 1.4, .64, 1);
+}
+html.theme-switching .theme-switch__thumb::before { transition-duration: .6s; }
+
+/* زر الثيم في الهيدر: نفس شكل وارتفاع باقي الأزرار، وعرضه بعرض الدايرتين */
+.site-header__button.site-header__button--theme {
+    --accent: #fff;                                      /* الهوفر أبيض */
+    --sw-d: 22px;                                        /* قطر الدايرة (شاشات صغيرة جدًا) */
+    flex: 0 0 auto;                                      /* العرض = الدايرتين + الحشو */
+    width: auto;
+    padding: 0 3px;
+}
+@media (min-width: 360px) {
+    .site-header__button.site-header__button--theme { --sw-d: 28px; }
+}
+@media (min-width: 390px) {
+    .site-header__button.site-header__button--theme { --sw-d: 32px; }
+}
+@media (min-width: 521px) {
+    .site-header__button.site-header__button--theme {
+        --sw-d: 40px;                                    /* قطر الدايرة (≥521px) */
+        padding: 0 4px;
+    }
+}
+
+@media (min-width: 701px) {
+    .site-header {
+        width: min(calc(97% - 12px), 688px);                          /* ≥701px: الهيدر أعرض عشان 5 أزرار */
+    }
+}
+
+@media (max-width: 359px) {
+    .site-header {
+        gap: 3px;                                        /* شاشات صغيرة جدًا: مسافة أقل */
+    }
+
+}
+
 
 /* ==========================================================================
-   4) البطاقة التعريفية (Hero)
+   4) البطاقة التعريفية (Hero): الصورة على الشمال والاسم والنبذة على اليمين
+   - الهيرو ثابت على الشاشة والمحتوى بيطلع فوقه، والصورة والنص بيتبلوروا ويصغروا مع السكرول
+   - الصورة بدون خلفية، ملزوقة في أسفل الشاشة، والأيقونات بتدور حواليها
    ========================================================================== */
 
-/* الحاوية: الصورة فوق والاسم والوصف تحتها (موبايل وتابلت بالطول) */
+/* مقاس الصورة (الارتفاع) هو الأساس، وكل حاجة حواليها (العرض + الأيقونات) بتتحسب منه */
+:root {
+    --hero-hold: 90vh;                                   /* احتياطي للمتصفحات القديمة */
+    --hero-hold: 90svh;                                  /* مسافة تمديد تثبيت الهيرو (نفس مسافة اختفائه تقريبًا) */
+    --hero-text-space: 270px;                              /* موبايل: المساحة اللي بياخدها الهيدر + الاسم + الوصف فوق الصورة */
+    --photo-ratio: .7145;                                /* عرض الصورة ÷ ارتفاعها (841 ÷ 1177) */
+    --photo-h: clamp(220px, min(calc(100svh - var(--hero-text-space)), 118vw), 900px); /* موبايل: ارتفاع الصورة = اللي فاضل تحت النص */
+}
+
+/* الحاوية: ثابتة بطول الشاشة (موبايل: النص فوق والصورة تحته ملزوقة في الآخر) */
 .hero {
     /* قيم التقدّم مع السكرول (0 → 1) بيحدّثها script.js */
     --subtitle-progress: 0;                              /* اختفاء الوصف */
     --title-progress: 0;                                 /* اختفاء العنوان */
-    --portrait-progress: 0;                              /* اختفاء الدائرة والصورة */
-    --icons-retract: 0;                                  /* رجوع الأيقونات للدائرة */
-    --icons-fade: 0;                                     /* اختفاء الأيقونات */
+    --portrait-progress: 0;                              /* اختفاء الصورة */
 
     position: sticky;                                    /* الهيرو يفضل ثابت والمحتوى يطلع فوقه */
     top: 0;                                              /* ثابت عند أعلى الشاشة */
+    margin-bottom: calc(-1 * var(--hero-hold));          /* يمدّد مدى التثبيت (التعويض في .hero-sticky-extension) */
     z-index: 1;                                          /* تحت المحتوى (z-index:2) */
     pointer-events: none;                                /* ما يمنعش الضغط على اللي فوقه */
 
     display: flex;                                       /* ترتيب مرن */
-    flex-direction: column;                              /* موبايل: العناصر تحت بعض */
+    flex-direction: column;                              /* موبايل: النص فوق والصورة تحته */
     align-items: center;                                 /* توسيط أفقي */
-    justify-content: start;                              /* البداية من فوق */
-    min-height: 100vh;                                   /* ارتفاع الشاشة كاملًا (احتياطي) */
-    min-height: 100svh;                                  /* ارتفاع الشاشة الثابت على الموبايل */
-    overflow-x: clip;                                    /* الهالة الواسعة ما تعملش سكرول أفقي */
-    padding: calc(92px + 135 * var(--unit)) 16px 16px;   /* فوق: مكان الهيدر + مكان طلوع الأيقونات فوق الدائرة */
+    height: 100vh;                                       /* ارتفاع الشاشة كاملًا (احتياطي) */
+    height: 100svh;                                      /* ارتفاع الشاشة الثابت على الموبايل */
+    overflow-x: clip;                                    /* الأيقونات ما تعملش سكرول أفقي */
+    padding: 92px 16px 0;                                /* فوق: مكان الهيدر | تحت: الصورة ملزوقة في الآخر */
     text-align: center;                                  /* موبايل: النص في المنتصف */
 }
 
-/* الدائرة اللي فيها الشخص */
+.hero-sticky-extension {
+    height: var(--hero-hold);                            /* بيعوّض الهامش السالب في .hero (صافي التخطيط = صفر) */
+    pointer-events: none;                                /* ما يمنعش الضغط */
+}
+
+/* عمود الاسم والنبذة */
+.hero__text {
+    position: relative;                                  /* فوق الصورة لو اتلامسوا */
+    z-index: 3;                                          /* فوق الصورة */
+    display: flex;                                       /* العناصر تحت بعض */
+    flex-direction: column;                              /* الاسم ثم الوصف ثم الأزرار */
+    align-items: center;                                 /* موبايل: توسيط */
+    flex: none;                                          /* ما ينضغطش */
+    max-width: 100%;                                     /* ما يتعداش الشاشة */
+}
+
+/* حاوية الصورة والأيقونات (مقاسها من ارتفاع الصورة) */
 .hero__portrait {
-    order: 1;                                            /* موبايل: الدائرة أول عنصر */
-    position: relative;                                  /* مرجع للأيقونات والهالة */
-    display: grid;                                       /* شبكة لتثبيت الصورة في الأسفل */
-    justify-content: start;                              /* محاذاة أفقية */
-    align-content: end;                                  /* الصورة ملزوقة في أسفل الدائرة */
-    box-sizing: content-box;                             /* عشان قطر الدائرة = المقاس المحسوب بالضبط */
-    width: calc(450 * var(--unit));                      /* قطر الدائرة بوحدة التناسب */
-    height: calc(450 * var(--unit));                     /* نفس العرض = دائرة */
-    margin: 0 auto 36px;                                 /* موبايل: توسيط + 36px تحتها */
-    border: 5px solid transparent;                       /* مكان الحدود (شكلها مرسوم في ::after عشان تتضبب لوحدها) */
-    border-radius: 50%; 
-    backdrop-filter: blur(5px);                                 /* شكل دائري */
+    --unit: calc(var(--photo-h) / 1177);                 /* وحدة التناسب: بكسل لكل وحدة من ارتفاع الصورة الأصلية (للأيقونات) */
+    position: relative;                                  /* مرجع للأيقونات */
+    flex: none;                                          /* ما تتضغطش */
+    width: calc(var(--photo-h) * var(--photo-ratio));    /* عرض الصورة من ارتفاعها */
+    height: var(--photo-h);                              /* ارتفاع الصورة */
+    margin-top: auto;                                    /* موبايل: ملزوقة في أسفل الشاشة */
     opacity: 0;                                          /* مخفية قبل أنيميشن الدخول */
-    animation: portrait-rise 1s calc(1s + var(--intro-delay)) forwards; /* تظهر وتطلع لفوق */
-    transform-origin: 50% 55%;                           /* مركز التصغير مع السكرول */
-    scale: calc(1 - .5 * var(--portrait-progress));      /* تصغر مع السكرول */
-    --portrait-fx: blur(calc(var(--portrait-progress) * 16px)) opacity(calc(1 - var(--portrait-progress))); /* تتبلور وتختفي مع السكرول (بتتطبق على اللي جواها واحد واحد مش على الدائرة نفسها، عشان زجاج الدائرة يشوف المجرة اللي وراها) */
-    will-change: scale;                                  /* تحسين الأداء للحركة */
+    animation: portrait-rise 1s calc(1s + var(--intro-delay)) forwards; /* تظهر وتطلع من تحت */
+    transform-origin: 50% 100%;                          /* التصغير من أسفل عشان الصورة تفضل ملزوقة في الأرض */
+    --portrait-fx: blur(calc(var(--portrait-progress) * 16px)) opacity(calc(1 - var(--portrait-progress))); /* تتبلور وتختفي مع السكرول */
 }
 
-/* زجاج الدائرة (الخلفية + الحدود): بيغبّش اللي وراه (المجرة والسدم والنجوم) والصورة والأيقونات تفضل واضحة */
-.hero__portrait::after {
-    --circle-blur: 14px;                                 /* درجة تغبيش اللي ورا الدائرة: زوّدها أو قلّلها من هنا */
-    content: "";                                         /* عنصر وهمي للدائرة */
-    position: absolute;                                  /* داخل الدائرة */
-    inset: -5px;                                         /* يغطي مكان الحدود بالظبط */
-    z-index: -1;                                         /* خلف الصورة والأيقونات والهالة */
-    box-sizing: border-box;                              /* الحدود جوه المقاس */
-    border: 5px solid rgba(255, 255, 255, .288);         /* حدود الدائرة */
-    border-radius: 50%;                                  /* شكل دائري */
-    background: rgba(255, 255, 255, 0);               /* لون الدائرة الشفاف */
-    -webkit-backdrop-filter: blur(var(--circle-blur));   /* تغبيش اللي ورا الدائرة (سفاري) */
-    backdrop-filter: blur(var(--circle-blur));           /* تغبيش اللي ورا الدائرة */
-    opacity: calc(1 - var(--portrait-progress));         /* تختفي مع السكرول */
-    pointer-events: none;                                /* ما تمنعش الضغط */
-}
-
-/* هالة بيضاء ناعمة منبعثة من خلف الشخصية */
-.hero__portrait::before {
-    content: "";                                         /* عنصر وهمي للهالة */
-    position: absolute;                                  /* داخل الدائرة */
-    left: 50%;                                           /* منتصف أفقي */
-    top: 46%;                                            /* أعلى شوية من المنتصف */
-    z-index: 0;                                          /* خلف الصورة */
-    width: 260%;                                         /* هالة أكبر من الدائرة بكتير */
-    aspect-ratio: 1;                                     /* مربع = دائرة بعد الـ radius */
-    translate: -50% -50%;                                /* توسيط تام */
-    border-radius: 50%;                                  /* شكل دائري */
-    pointer-events: none;                                /* ما تمنعش الضغط */
-    background: radial-gradient(closest-side,
-        rgba(255, 255, 255, .34) 0%,
-        rgba(255, 255, 255, .26) 18%,
-        rgba(255, 255, 255, .16) 38%,
-        rgba(255, 255, 255, .08) 58%,
-        rgba(255, 255, 255, .03) 78%,
-        rgba(255, 255, 255, 0) 100%);                    /* تدرج إشعاعي بيتلاشى للأطراف */
-    opacity: 0;                                          /* مخفية قبل الدخول */
-    animation:
-        glow-in 1.4s calc(1s + var(--intro-delay)) ease forwards,
-        glow-pulse 6s ease-in-out calc(2.4s + var(--intro-delay)) infinite alternate; /* ظهور ثم نبض مستمر */
-    filter: opacity(calc(1 - var(--portrait-progress))); /* تختفي مع السكرول */
-}
-
-/* الصورة كخلفية CSS (مش <img>) عشان جوجل ما يختارهاش كصورة مصغّرة جنب الرابط */
-.hero__glow,
+/* صورة الشخص (خلفية CSS مش <img> عشان جوجل ما يختارهاش كصورة مصغّرة جنب الرابط) */
 .hero__photo {
+    position: relative;                                  /* فوق الأيقونات */
+    z-index: 2;                                          /* أعلى طبقة داخل الحاوية */
     display: block;                                      /* عنصر عادي بدل img */
-    aspect-ratio: 900 / 1105;                            /* نفس نسبة الصورة الأصلية */
-    background: url("img/me2.webp") center / 100% 100% no-repeat; /* صورة الشخص */
-}
-
-/* نسخة بيضاء مبلورة من الشخصية: توهج يتبع حدود الجسم */
-.hero__glow {
-    position: absolute;                                  /* فوق الدائرة */
-    left: 50%;                                           /* منتصف أفقي */
-    bottom: 0;                                           /* ملزوقة في أسفل الدائرة */
-    z-index: 1;                                          /* تحت الصورة الأصلية */
-    width: calc(450 * var(--unit));                      /* نفس عرض الصورة */
-    margin-left: calc(-225 * var(--unit));               /* نص العرض لتوسيطها */
-    border-radius: 0 0 calc(270 * var(--unit)) calc(270 * var(--unit)); /* حواف سفلية دائرية */
-    pointer-events: none;                                /* ما تمنعش الضغط */
-    filter: brightness(0) invert(1) blur(calc(46 * var(--unit))) var(--portrait-fx); /* أبيض + تغبيش + تبلور واختفاء مع السكرول */
-    --glow-opacity: .3;                                  /* الشفافية النهائية للتوهج */
-    opacity: 0;                                          /* مخفية قبل الدخول */
-    animation: glow-in 1.4s calc(1s + var(--intro-delay)) ease forwards; /* تظهر بنعومة */
-    transform-origin: 50% 100%;                          /* التصغير من أسفل */
-    scale: calc(1 - .12 * var(--portrait-progress));     /* تصغر مع السكرول */
-    translate: 0 calc(var(--portrait-progress) * 18 * var(--unit)); /* تنزل جوه الدائرة مع السكرول */
-}
-
-/* صورة الشخص */
-.hero__photo {
-    position: relative;                                  /* فوق التوهج */
-    z-index: 2;                                          /* أعلى طبقة داخل الدائرة */
-    width: calc(450 * var(--unit));                      /* عرض الصورة بوحدة التناسب */
-    border-radius: 0 0 calc(270 * var(--unit)) calc(270 * var(--unit)); /* حواف سفلية دائرية */
+    width: 100%;                                         /* بعرض الحاوية */
+    height: 100%;                                        /* بارتفاع الحاوية */
+    background: url("img/me3.webp") center / 100% 100% no-repeat; /* صورة الشخص بدون خلفية */
     opacity: 0;                                          /* مخفية قبل الدخول */
     animation: fade-in 1s calc(1s + var(--intro-delay)) forwards; /* تظهر بنعومة */
     transform-origin: 50% 100%;                          /* التصغير من أسفل */
-    scale: calc(1 - .12 * var(--portrait-progress));     /* تصغر مع السكرول */
-    translate: 0 calc(var(--portrait-progress) * 18 * var(--unit)); /* تغوص جوه الدائرة */
     filter: blur(calc(var(--portrait-progress) * 6px)) var(--portrait-fx); /* تتبلور وتختفي مع السكرول */
-    will-change: scale, translate, filter;               /* تحسين الأداء للحركة */
+    will-change: filter;                                 /* تحسين الأداء للحركة */
 }
 
 /* اسم المطور */
 .hero__title {
     --slide-from: 60px;                                  /* مسافة الدخول الجانبي */
-    order: 2;                                            /* موبايل: تحت الدائرة */
-    position: relative;                                  /* عشان right / top يشتغلوا */
-    right: 0;                                            /* بدون إزاحة (الإزاحة في الشاشات العريضة) */
-    z-index: 3;                                          /* فوق الدائرة */
-    margin: 0 0 8px;                                     /* موبايل: 8px تحته */
+    position: relative;                                  /* عشان الإزاحة تشتغل */
+    margin: 0 0 12px;                                    /* مسافة تحت الاسم */
     font-family: var(--font-brand);                      /* خط الشعار */
-    font-size: clamp(24px, 6vw, 40px);                   /* موبايل: حجم مرن من 24 لـ 40px */
+    font-size: clamp(26px, 7vw, 40px);                   /* موبايل: حجم مرن */
     line-height: 1.25;                                   /* ارتفاع السطر */
     opacity: 0;                                          /* مخفي قبل الدخول */
     animation: slide-in .7s calc(1s + var(--intro-delay)) forwards; /* يدخل من الجنب */
-    padding-bottom: 40px;                                /* مسافة تحت الاسم قبل الوصف */
     transform-origin: 50% 50%;                           /* مركز التصغير */
     scale: calc(1 - .45 * var(--title-progress));        /* يصغر مع السكرول */
     filter: blur(calc(var(--title-progress) * 10px)) opacity(calc(1 - var(--title-progress))); /* يتبلور ويختفي */
@@ -381,13 +447,10 @@ img {
 /* الوصف تحت الاسم */
 .hero__subtitle {
     --slide-from: 100px;                                 /* مسافة الدخول الجانبي */
-    order: 3;                                            /* موبايل: آخر عنصر */
-    position: relative;                                  /* عشان right / top يشتغلوا */
-    right: 0;                                            /* بدون إزاحة (الإزاحة في الشاشات العريضة) */
-    z-index: 3;                                          /* فوق الدائرة */
+    position: relative;                                  /* عشان الإزاحة تشتغل */
     max-width: 100%;                                     /* ما يتعداش عرض الشاشة */
     margin: 0;                                           /* بدون هامش */
-    font-size: clamp(14px, 3.8vw, 22px);                 /* موبايل: حجم مرن من 14 لـ 22px */
+    font-size: clamp(14px, 3.8vw, 20px);                 /* موبايل: حجم مرن */
     font-weight: 700;                                    /* خط عريض */
     line-height: 1.6;                                    /* ارتفاع السطر */
     text-wrap: balance;                                  /* توزيع متوازن للأسطر */
@@ -402,135 +465,6 @@ img {
 /* بعد ما الهيرو يختفي تمامًا: نوقف رسمه */
 .hero.is-gone {
     visibility: hidden;                                  /* إخفاء كامل لتوفير الأداء */
-}
-
-
-/* ---------- أيقونات التقنيات العائمة حول الشخص ---------- */
-
-/* قائمة الأيقونات */
-.tech-icons {
-    position: absolute;                                  /* بنفس مساحة الدائرة (الأيقونات بتتوضع بالنسبة لها) */
-    inset: 0;                                            /* يغطي الدائرة بالظبط */
-    z-index: 2;                                          /* نفس ترتيب الأيقونات قبل كده */
-    margin: 0;                                           /* بدون هامش */
-    padding: 0;                                          /* بدون حشو */
-    list-style: none;                                    /* إخفاء النقاط */
-    filter: var(--portrait-fx);                          /* تتبلور وتختفي مع السكرول */
-}
-
-/* الأيقونة الواحدة (مواضعها الخاصة في الكلاسات الملونة تحت) */
-.tech-icon {
-    --entrance-duration: 2.6s;                           /* مدة الظهور (بطيئة) */
-    --entrance-delay: calc(1.3s + var(--intro-delay));   /* بداية الظهور: نفس الوقت للكل */
-    position: absolute;                                  /* داخل الدائرة */
-    left: 50%;                                           /* تبدأ من المنتصف */
-    top: 50%;                                            /* تبدأ من المنتصف */
-    z-index: 2;                                          /* فوق الدائرة */
-    width: calc(var(--size) * var(--unit));              /* عرض الأيقونة بوحدة التناسب */
-    height: calc(var(--size) * var(--unit));             /* ارتفاع الأيقونة بوحدة التناسب */
-    margin: calc(var(--size) * var(--unit) / -2) 0 0 calc(var(--size) * var(--unit) / -2); /* توسيط تام على المنتصف */
-    opacity: 0;                                          /* مخفية قبل الدخول */
-    animation: tech-emerge var(--entrance-duration) cubic-bezier(.25, .8, .25, 1) var(--entrance-delay) forwards; /* تخرج من الشخص لمكانها */
-    translate: calc(var(--to-x) * var(--unit) * -1 * var(--icons-retract))
-               calc(var(--to-y) * var(--unit) * -1 * var(--icons-retract)); /* ترجع للمركز مع السكرول */
-    scale: calc(1 - .6 * var(--icons-retract));          /* وتصغر مع السكرول */
-}
-
-/* ضبابية في الأول وبعدين وضوح */
-.tech-icon__entrance {
-    display: block;                                      /* يملأ الأيقونة */
-    width: 100%;                                         /* عرض كامل */
-    height: 100%;                                        /* ارتفاع كامل */
-    animation: tech-focus var(--entrance-duration) cubic-bezier(.25, .8, .25, 1) var(--entrance-delay) backwards; /* من ضبابي لواضح */
-}
-
-/* حركة عائمة دايمة تبدأ بعد انتهاء الظهور */
-.tech-icon__floating {
-    display: block;                                      /* يملأ الأيقونة */
-    width: 100%;                                         /* عرض كامل */
-    height: 100%;                                        /* ارتفاع كامل */
-    animation: tech-float var(--float-duration) ease-in-out calc(var(--entrance-delay) + var(--entrance-duration)) infinite alternate; /* طفو مستمر */
-    opacity: calc(1 - var(--icons-fade));                /* اختفاء بالشفافية فقط مع السكرول */
-}
-
-/* صورة الأيقونة */
-.tech-icon__image {
-    display: block;                                      /* إزالة فراغ السطر */
-    width: 100%;                                         /* عرض كامل */
-    height: 100%;                                        /* ارتفاع كامل */
-    filter:
-        drop-shadow(0 6px 12px color-mix(in srgb, var(--accent) 70%, transparent))
-        drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent)); /* ظل وتوهج بلون الأيقونة */
-}
-
-/* حواف ناعمة لشعارات JS و TS */
-.tech-icon__image--rounded {
-    border-radius: 18%;                                  /* تدوير الحواف */
-}
-
-/* مواضع وألوان كل أيقونة: --from = نقطة البداية داخل الدائرة | --to = المكان النهائي | --size = الحجم | --float-* = حركة الطفو */
-.tech-icon--react {
-    --from-x: -163; --from-y: -97;                       /* بداية React */
-    --to-x: -248; --to-y: -148;                          /* نهاية React */
-    --size: 58;                                          /* حجم React */
-    --accent: #61dafb;                                   /* لون توهج React */
-    --float-y: 7; --float-x: 3; --float-rotation: 2deg; --float-duration: 5.6s; /* طفو React */
-}
-
-.tech-icon--nodejs {
-    --from-x: -102; --from-y: -160;                      /* بداية Node.js */
-    --to-x: -150; --to-y: -235;                          /* نهاية Node.js */
-    --size: 46;                                          /* حجم Node.js */
-    --accent: #6cc24a;                                   /* لون توهج Node.js */
-    --float-y: 6; --float-x: -3; --float-rotation: -2deg; --float-duration: 6.4s; /* طفو Node.js */
-}
-
-.tech-icon--git {
-    --from-x: 96; --from-y: -164;                        /* بداية Git */
-    --to-x: 135; --to-y: -230;                           /* نهاية Git */
-    --size: 46;                                          /* حجم Git */
-    --accent: #f1502f;                                   /* لون توهج Git */
-    --float-y: 6; --float-x: 3; --float-rotation: 2deg; --float-duration: 5.8s; /* طفو Git */
-}
-
-.tech-icon--html {
-    --from-x: 166; --from-y: -93;                        /* بداية HTML */
-    --to-x: 235; --to-y: -132;                           /* نهاية HTML */
-    --size: 56;                                          /* حجم HTML */
-    --accent: #e44d26;                                   /* لون توهج HTML */
-    --float-y: 7; --float-x: -3; --float-rotation: -2deg; --float-duration: 6.6s; /* طفو HTML */
-}
-
-.tech-icon--javascript {
-    --from-x: -187; --from-y: -31;                       /* بداية JavaScript */
-    --to-x: -270; --to-y: -45;                           /* نهاية JavaScript */
-    --size: 50;                                          /* حجم JavaScript */
-    --accent: #f7df1e;                                   /* لون توهج JavaScript */
-    --float-y: 6; --float-x: 3; --float-rotation: 2deg; --float-duration: 5.2s; /* طفو JavaScript */
-}
-
-.tech-icon--typescript {
-    --from-x: 189; --from-y: 14;                         /* بداية TypeScript */
-    --to-x: 272; --to-y: 20;                             /* نهاية TypeScript */
-    --size: 50;                                          /* حجم TypeScript */
-    --accent: #3178c6;                                   /* لون توهج TypeScript */
-    --float-y: 6; --float-x: -3; --float-rotation: 2deg; --float-duration: 6.2s; /* طفو TypeScript */
-}
-
-.tech-icon--python {
-    --from-x: -175; --from-y: 75;                        /* بداية Python */
-    --to-x: -245; --to-y: 105;                           /* نهاية Python */
-    --size: 56;                                          /* حجم Python */
-    --accent: #4b8bbe;                                   /* لون توهج Python */
-    --float-y: 7; --float-x: 3; --float-rotation: -2deg; --float-duration: 5.9s; /* طفو Python */
-}
-
-.tech-icon--css {
-    --from-x: 154; --from-y: 111;                        /* بداية CSS */
-    --to-x: 215; --to-y: 155;                            /* نهاية CSS */
-    --size: 54;                                          /* حجم CSS */
-    --accent: #2d79f3;                                   /* لون توهج CSS */
-    --float-y: 6; --float-x: -3; --float-rotation: 2deg; --float-duration: 5.5s; /* طفو CSS */
 }
 
 
@@ -645,8 +579,6 @@ img {
     min-width: 0;                                        /* يسمح بالانكماش (المحتوى الزايد يتمرر مش يوسّع) */
     overflow-x: auto;                                    /* تمرير أفقي */
     overflow-y: hidden;                                  /* بدون تمرير رأسي */
-    padding-block: 12px;                                 /* مساحة لارتفاع البطاقة عند الهوفر عشان ما تتقصش */
-    margin-block: -12px;                                 /* نلغي أثر المساحة دي على التخطيط */
     scroll-snap-type: x mandatory;                       /* التمرير يقف عند بداية بطاقة بالظبط */
     overscroll-behavior-x: contain;                      /* ما يرجّعش الصفحة السابقة بالسحب */
     scrollbar-width: none;                               /* إخفاء الشريط في Firefox */
@@ -745,7 +677,6 @@ img {
     color: black;                                        /* لون النص */
     background: var(--surface-panel);                    /* خلفية فاتحة */
     border-radius: 40px;                                 /* حواف دائرية */
-    box-shadow: var(--section-glow);                     /* توهج أزرق */
 }
 
 /* مجموعة مهارات (عنوان + قائمة) */
@@ -802,20 +733,13 @@ img {
     text-align: center;                                  /* النص في المنتصف */
     background: var(--surface-card);                     /* خلفية فاتحة */
     border-radius: 30px;                                 /* حواف دائرية */
-    transition: transform .3s ease, background-color var(--theme-duration) ease,
-                color var(--theme-duration) ease, box-shadow var(--theme-duration) ease; /* حركة الهوفر + تبديل الثيم */
+    transition: background-color var(--theme-duration) ease, color var(--theme-duration) ease; /* تبديل الثيم بس */
 }
 
 /* بطاقة المشروع: عرضها ثابت داخل السلايدر */
 .project-card {
     flex: 0 0 var(--card-width);                         /* نفس العرض لكل المشاريع (القديم والجديد) */
     scroll-snap-align: start;                            /* التمرير يقف عند بداية البطاقة */
-}
-
-/* الهوفر: البطاقة ترتفع شوية */
-html:not(.no-effects) .project-card:hover,
-html:not(.no-effects) .service-card:hover {
-    transform: translateY(-10px);                        /* ترتفع 10px */
 }
 
 /* عنوان البطاقة */
@@ -832,17 +756,23 @@ html:not(.no-effects) .service-card:hover {
     border-radius: 20px;                                 /* حواف دائرية */
 }
 
-/* صورة المشروع */
+/* صورة المشروع: بتاخد عرض البطاقة كله، وكل الصور بنفس الإطار (نسبة 16:10) */
 .project-card__image {
-    width: 70%;                                          /* 70% من عرض البطاقة */
-    aspect-ratio: 4 / 3;                                 /* نسبة ثابتة لكل الصور */
-    object-fit: cover;                                   /* ملء الإطار بدون تشويه */
-    object-position: top center;                         /* عرض أعلى الصورة */
+    width: 100%;                                         /* عرض البطاقة كله (بدل 70%) */
+    aspect-ratio: 16 / 9;                                /* نفس النسبة لكل المشاريع */
+    object-fit: cover;                                   /* تملى الإطار من غير تشويه */
+    object-position: top center;                         /* أعلى الصورة (الأهم في لقطات المواقع) */
+    background: linear-gradient(135deg, #1c3fbf, #3a7bff); /* خلفية الإطار (بتبان لو الصورة مش ملية) */
     border-radius: 20px;                                 /* حواف دائرية */
 }
 
+/* الآلة الحاسبة (صورة مربعة): بتتعرض كاملة جوه الإطار من غير ما تتقص */
+.project-card__image--contain {
+    object-fit: contain;                                 /* تفضل كاملة */
+    object-position: center;                             /* في النص */
+}
+
 /* وصف المشروع / الخدمة */
-.project-card__description,
 .service-card__description {
     margin: 0;                                           /* بدون هامش */
     font-size: clamp(1.05rem, 1.6vw, 1.5rem);            /* حجم مرن */
@@ -860,14 +790,6 @@ html:not(.no-effects) .service-card:hover {
     border: hidden;                                      /* بدون حدود */
     border-radius: 40px;                                 /* حواف دائرية */
     cursor: pointer;                                     /* مؤشر اليد */
-    transition: .2s;                                     /* حركة الهوفر */
-}
-
-/* الهوفر: الزر يتسع */
-html:not(.no-effects) .project-card__button:hover {
-    width: 190px;                                        /* أعرض */
-    font-size: 23px;                                     /* خط أكبر */
-    box-shadow: 0 0 10px blue;                           /* توهج أزرق */
 }
 
 /* بطاقة "خدمات أخرى" */
@@ -1079,63 +1001,660 @@ html:not(.no-effects) .project-card__button:hover {
 
 
 /* ==========================================================================
-   7) الأزرار العائمة (تبديل الثيم + الصعود لأعلى)
+   8) الخلفية التقنية (بدل الفضاء): شبكة + أرقام 0 و 1 نازلة ببطء + مقتطفات كود طافية
+   - الأرقام بيرسمها script.js على الـ canvas (initTechBackground)
+   - ألوان الأرقام من --digit-rgb / --digit-head-rgb (بتتغير مع الثيم)
    ========================================================================== */
 
-/* الحاوية الزجاجية: مخفية في الأول وبعدين تطلع من تحت لفوق */
-.floating-toolbar {
-    position: fixed;                                     /* ثابتة في الشاشة */
-    bottom: 5px;                                         /* 5px من آخر الشاشة */
-    right: 5px;                                          /* 5px من يمين الشاشة */
-    display: flex;                                       /* الأزرار جنب بعض */
-    gap: 5px;                                            /* مسافة بين الزرين */
-    padding: 5px;                                        /* حشو داخلي */
-    background: transparent;                             /* بدون خلفية (الزجاج من الحدود والتغبيش) */
-    border: var(--glass-border);                         /* حدود زجاجية */
-    backdrop-filter: var(--glass-blur);                  /* تغبيش */
-    border-radius: 50px;                                 /* حواف دائرية */
-    z-index: 5;                                          /* فوق المحتوى */
-    animation: toolbar-slide-up .7s var(--ease-out) var(--intro-delay) backwards; /* مخفية في الأول ثم تطلع من تحت لفوق */
+/* الغلاف الثابت: فوق تدرج الخلفية وتحت الهيدر والمحتوى */
+.tech-bg {
+    --digit-rgb: 120, 196, 255;                          /* لون الأرقام في الثيم الفاتح (أزرق سماوي) */
+    --digit-head-rgb: 214, 240, 255;                     /* لون رأس العمود (الرقم الأسطع) */
+    --grid-rgb: 130, 170, 255;                           /* لون خطوط الشبكة */
+    --snippet-rgb: 170, 205, 255;                        /* لون مقتطفات الكود */
+    position: fixed;                                     /* ثابت مع الشاشة */
+    inset: 0;                                            /* يغطي الشاشة */
+    z-index: 0;                                          /* فوق الخلفية وتحت الهيرو والمحتوى */
+    overflow: hidden;                                    /* قص أي عنصر خارج الشاشة */
+    pointer-events: none;                                /* ما يمنعش الضغط */
+    animation: tech-fade-in 3.2s ease-out backwards;     /* بداية الموقع: الخلفية تظهر بسلاسة */
 }
 
-/* الزر العائم */
-.floating-toolbar__button {
-    display: grid;                                       /* لتوسيط الأيقونة */
-    place-items: center;                                 /* توسيط الأيقونة */
-    width: 38px;                                         /* عرض الزر */
-    min-width: 38px;                                     /* ما ينكمش */
-    height: 38px;                                        /* ارتفاع الزر */
-    color: #11152c;                                      /* لون الأيقونة */
-    background: rgba(255, 255, 255, .774);               /* خلفية فاتحة */
-    border: hidden;                                      /* بدون حدود */
-    border-radius: 50px;                                 /* دائري */
-    box-shadow: 0 3px 18px rgba(0, 0, 0, .12);           /* ظل خفيف */
-    cursor: pointer;                                     /* مؤشر اليد */
-    transition: background-color var(--theme-duration) ease,
-                color var(--theme-duration) ease, box-shadow .3s ease; /* هوفر + ثيم */
-    animation: button-pop-up .7s var(--ease-out) calc(var(--intro-delay) + .75s) backwards; /* الزر يتحرك بعد ظهور الحاوية */
+/* ألوان الثيم الداكن: أخضر مزرق هادي */
+html.theme-dark .tech-bg {
+    --digit-rgb: 64, 214, 190;                           /* أرقام تركواز */
+    --digit-head-rgb: 190, 255, 240;                     /* رأس العمود */
+    --grid-rgb: 110, 130, 220;                           /* شبكة بنفسجية خافتة */
+    --snippet-rgb: 140, 220, 205;                        /* مقتطفات الكود */
 }
 
-/* الزر التاني يتحرك بعد الأول بشوية */
-.floating-toolbar__button:nth-child(2) {
-    animation-delay: calc(var(--intro-delay) + .93s);    /* تأخير إضافي .18s */
+/* شبكة الهندسة: بتتحرك ببطء جدًا بالـ transform (على كرت الرسوم) */
+.tech-bg__grid {
+    position: absolute;                                  /* داخل الغلاف */
+    inset: -64px;                                        /* أكبر من الشاشة بمقدار خانة عشان الحركة ما تكشفش حافة */
+    background-image:
+        linear-gradient(rgba(var(--grid-rgb), .10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--grid-rgb), .10) 1px, transparent 1px); /* خطوط أفقية ورأسية */
+    background-size: 64px 64px;                          /* مقاس الخانة */
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 78%);
+    mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 78%); /* تتلاشى ناحية الأطراف */
+    animation: tech-grid-pan 38s linear infinite;        /* انجراف بطيء ومتكرر */
+    will-change: transform;                              /* تحسين الأداء */
 }
 
-/* حجم الأيقونة */
-.floating-toolbar__button i {
-    font-size: 15px;                                     /* حجم الأيقونة */
+/* الأرقام ومقتطفات الكود: ظاهرة دايمًا، وبتتخفي بس لما يتضغط زر الإيقاف */
+.tech-bg__fx {
+    position: absolute;                                  /* داخل الغلاف */
+    inset: 0;                                            /* تغطي الشاشة */
+    opacity: 1;                                          /* ظاهرة */
+    transition: opacity .5s ease;                        /* إخفاء / إظهار ناعم */
 }
 
-/* الهوفر: الزر يضيء (بدون حركة) - بيقف لما التأثيرات تتوقف */
-html:not(.no-effects) .floating-toolbar__button:hover {
-    background-color: #fff;                              /* أبيض ساطع */
-    box-shadow: 0 0 10px 2px rgba(255, 255, 255, .85), 0 0 26px 6px rgba(150, 175, 255, .55); /* توهج */
+.tech-bg.is-off .tech-bg__fx {
+    opacity: 0;                                          /* الخلفية متوقفة */
 }
 
-/* حلقة التركيز للكيبورد */
-.floating-toolbar__button:focus-visible {
-    outline: 2px solid #7b9cff;                          /* إطار واضح */
-    outline-offset: 3px;                                 /* بعيد عن الحافة */
+/* زر إيقاف / تشغيل التأثير: زجاجي، ثابت تحت يمين الشاشة */
+.tech-bg-toggle {
+    position: fixed;                                     /* ثابت على الصفحة */
+    right: 16px;                                         /* يمين الشاشة */
+    bottom: 16px;                                        /* تحت الشاشة */
+    z-index: 50;                                         /* فوق كل المحتوى */
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: rgba(255, 255, 255, .92);                     /* أيقونة بيضاء هادية */
+    font-size: 17px;
+    background: rgba(255, 255, 255, .12);                /* زجاج شفاف (بدون أزرق) */
+    border: var(--glass-border);                         /* نفس حدود زجاج الموقع */
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);           /* تغبيش اللي ورا الزر */
+    border-radius: 50%;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .28); /* ظل رمادي + لمعة زجاج */
+    cursor: pointer;
+    transition: transform .25s var(--ease-out), opacity .25s ease, background-color .25s ease;
+}
+
+.tech-bg-toggle:hover {
+    background: rgba(255, 255, 255, .2);                 /* أفتح شوية */
+    transform: translateY(-2px) scale(1.06);
+}
+
+.tech-bg-toggle:active {
+    transform: scale(.94);
+}
+
+.tech-bg-toggle:focus-visible {
+    outline: 2px solid #7b9cff;
+    outline-offset: 3px;
+}
+
+/* حالة الإيقاف: باهت (الأيقونة بتتبدل لـ play من السكريبت) */
+.tech-bg-toggle.is-off {
+    opacity: .75;
+}
+
+/* لوحة رسم الأرقام */
+.tech-bg__digits {
+    position: absolute;                                  /* داخل الغلاف */
+    inset: 0;                                            /* تغطي الشاشة */
+    width: 100%;                                         /* عرض كامل */
+    height: 100%;                                        /* ارتفاع كامل */
+}
+
+/* توهجات ناعمة + تعتيم الأطراف (عشان الأرقام ما تشتتش عن المحتوى) */
+.tech-bg__glow {
+    position: absolute;                                  /* داخل الغلاف */
+    inset: 0;                                            /* تغطي الشاشة */
+    background:
+        radial-gradient(ellipse 55% 45% at 22% 30%, rgba(56, 140, 255, .16), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 72%, rgba(120, 90, 255, .15), transparent 70%),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0, 2, 24, .45) 100%); /* لمعتين + تعتيم الأطراف */
+    transition: opacity var(--theme-duration) ease;      /* تبديل ناعم */
+}
+
+html.theme-dark .tech-bg__glow {
+    opacity: .8;                                         /* أهدى في الداكن */
+}
+
+/* مقتطفات الكود الطافية (ديكور خفيف جدًا) */
+.tech-bg__snippet {
+    position: absolute;                                  /* مكانها من --x / --y */
+    left: calc(var(--x) * 1%);                           /* موضع أفقي (--x من 0 لـ 100) */
+    top: calc(var(--y) * 1%);                            /* موضع رأسي */
+    translate: calc(var(--x) * -1%) 0;                   /* 0 = يبدأ من الشمال، 100 = ينتهي عند الحافة اليمين (فمايتقصش) */
+    font: 500 clamp(12px, 1.25vw, 17px) / 1.4 "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace; /* خط برمجي */
+    direction: ltr;                                      /* الكود دايمًا من الشمال لليمين */
+    white-space: nowrap;                                 /* سطر واحد */
+    color: rgba(var(--snippet-rgb), .5);                 /* لون المقتطف */
+    opacity: 0;                                          /* يبدأ مخفي (الأنيميشن بيظهره) */
+    animation: tech-snippet var(--dur, 22s) ease-in-out var(--delay, 0s) infinite; /* ظهور + طفو + اختفاء */
+    transition: color var(--theme-duration) ease;        /* تبديل ناعم بين الثيمين */
+}
+
+/* موبايل: مقتطفات أقل */
+@media (max-width: 700px) {
+    .tech-bg__snippet:nth-child(n + 8) {
+        display: none;                                   /* نخلي أول 7 بس */
+    }
+}
+
+/* ==========================================================================
+   9) الثيم الداكن (بيتفعل بإضافة .theme-dark على <html>)
+   ========================================================================== */
+
+/* تبديل الثيم: كل العناصر (الهيدر والفوتر والبطاقات والنصوص والخلفية) بتنتقل بنفس المدة والمنحنى بالظبط.
+   script.js بيضيف الكلاس theme-switching لحظة الضغط على زر الثيم وبيشيله بعد ما الانتقال يخلص */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition-property: background-color, color, border-color, box-shadow, opacity; /* الألوان والشفافية بس */
+    transition-duration: var(--theme-duration);          /* نفس المدة لكل العناصر */
+    transition-timing-function: ease;                    /* نفس المنحنى لكل العناصر */
+    transition-delay: 0s;                                /* من غير تأخير */
+}
+
+/* متغيرات الثيم الداكن */
+html.theme-dark {
+    color-scheme: dark;                                  /* عناصر المتصفح الداكنة */
+    color: #f4f6ff;                                      /* نص فاتح */
+    --glass-bg: rgba(12, 15, 30, .48);                   /* زجاج داكن */
+    --glass-border: 1px solid rgba(180, 190, 255, .24);  /* حدود زجاج داكنة */
+    --surface-card: rgba(25, 29, 48, .94);               /* بطاقات داكنة */
+    --surface-panel: rgba(32, 37, 59, .94);              /* لوحات داكنة */
+}
+
+/* الخلفية: الداكنة تظهر والفاتحة تختفي */
+html.theme-dark::before { opacity: 0; }                  /* إخفاء الخلفية الزرقاء */
+html.theme-dark::after { opacity: 1; }                   /* إظهار الخلفية الداكنة */
+
+/* ألوان النصوص داخل الأقسام في الثيم الداكن */
+html.theme-dark .section__badge-label,
+html.theme-dark .cards-grid,
+html.theme-dark .skills-panel,
+html.theme-dark .project-card,
+html.theme-dark .service-card {
+    color: #f4f6ff;                                      /* نص فاتح */
+}
+
+/* نص أزرار الهيدر في الثيم الداكن */
+html.theme-dark .site-header__button {
+    color: #f8faff;                                      /* نص فاتح */
+}
+
+/* أسهم الانتقال بين المشاريع في الثيم الداكن */
+html.theme-dark .projects-slider__arrow {
+    color: #f4f6ff;                                      /* سهم فاتح */
+    background: rgba(28, 33, 55, .86);                   /* زجاج داكن */
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .45);           /* ظل بدل التوهج الأبيض */
+}
+
+html.theme-dark .projects-slider__arrow:hover:not(:disabled) {
+    background: rgba(48, 56, 92, .95);                   /* أفتح شوية عند الهوفر */
+}
+
+html.theme-dark .projects-slider__arrow:focus-visible {
+    outline-color: #aab4ff;                              /* إطار تركيز مناسب للداكن */
+}
+
+/* صفحة التواصل في الثيم الداكن: الإطار الزجاجي والمربع اللي فيه البريد */
+html.theme-dark .glass {
+    border-color: rgba(180, 190, 255, .24);              /* حدود زجاج داكنة */
+    background: rgba(12, 15, 30, .45);                   /* زجاج داكن */
+}
+
+html.theme-dark .card {
+    background: rgba(25, 29, 48, .94);                   /* نفس لون البطاقات الداكنة */
+    color: #f4f6ff;                                      /* نص فاتح */
+}
+
+
+/* ==========================================================================
+   10) ظهور العناصر عند الوصول إليها بالسكرول (الكلاس is-visible بيضيفه script.js)
+   ========================================================================== */
+
+/* قبل الظهور: العناصر مخفية */
+.skills-panel,
+.project-card,
+.service-card {
+    opacity: 0;                                          /* مخفية لحد ما تدخل الشاشة */
+}
+
+/* بعد الظهور: تظهر بحركة صعود. الأنيميشن (مش transition) عشان الهوفر ما يتأخرش */
+.skills-panel.is-visible,
+.project-card.is-visible,
+.service-card.is-visible {
+    opacity: 1;                                          /* ظاهرة */
+    animation: reveal-up .8s var(--ease-out) backwards;  /* صعود ناعم من تحت */
+}
+
+/* ظهور متتابع للبطاقات */
+.project-card:nth-child(2),
+.service-card:nth-child(2) { animation-delay: .12s; }    /* البطاقة التانية بعد .12 ثانية */
+.project-card:nth-child(3),
+.service-card:nth-child(3) { animation-delay: .24s; }    /* البطاقة التالتة بعد .24 ثانية */
+
+/* أزرار فوتر الصفحة الرئيسية: مخفية لحد ما الفوتر يدخل الشاشة */
+.site-footer:not(.site-footer--fixed):not(.is-visible) .social-bar__button {
+    opacity: 0;                                          /* مخفية */
+}
+
+/* بعد ظهور الفوتر: الأزرار تطلع من تحت بالتتابع */
+.site-footer.is-visible .social-bar__button {
+    animation: button-slide-up .7s var(--ease-out) backwards; /* صعود ناعم */
+}
+
+/* تتابع ظهور أزرار الفوتر */
+.site-footer.is-visible .social-bar__button:nth-child(1) { animation-delay: .05s; } /* الأول */
+.site-footer.is-visible .social-bar__button:nth-child(2) { animation-delay: .15s; } /* التاني */
+.site-footer.is-visible .social-bar__button:nth-child(3) { animation-delay: .25s; } /* التالت */
+.site-footer.is-visible .social-bar__button:nth-child(4) { animation-delay: .35s; } /* الرابع */
+.site-footer.is-visible .social-bar__button:nth-child(5) { animation-delay: .45s; } /* الخامس */
+
+/* صفحة التواصل: أزرار الفوتر تطلع بنفس توقيت وتتابع أزرار الهيدر بالظبط */
+.site-footer--fixed .social-bar__button {
+    animation: button-slide-up .8s var(--ease-out) backwards; /* نفس مدة نزول أزرار الهيدر */
+}
+.site-footer--fixed .social-bar__button:nth-child(1) { animation-delay: calc(var(--intro-delay) + .25s); } /* الأول */
+.site-footer--fixed .social-bar__button:nth-child(2) { animation-delay: calc(var(--intro-delay) + .31s); } /* التاني */
+.site-footer--fixed .social-bar__button:nth-child(3) { animation-delay: calc(var(--intro-delay) + .37s); } /* التالت */
+.site-footer--fixed .social-bar__button:nth-child(4) { animation-delay: calc(var(--intro-delay) + .43s); } /* الرابع */
+.site-footer--fixed .social-bar__button:nth-child(5) { animation-delay: calc(var(--intro-delay) + .49s); } /* الخامس */
+
+
+/* ==========================================================================
+   11) الحركات (Keyframes)
+   ========================================================================== */
+
+/* الهيدر ينزل من فوق */
+@keyframes header-slide-down {
+    from { transform: translateY(-80px); opacity: 0; }   /* بداية: فوق الشاشة وشفاف */
+    to   { transform: translateY(0);     opacity: 1; }   /* نهاية: في مكانه وظاهر */
+}
+
+/* أزرار الهيدر تنزل من فوق */
+@keyframes button-slide-down {
+    from { transform: translateY(-60px); opacity: 0; }   /* بداية: فوق وشفاف */
+    to   { transform: translateY(0);     opacity: 1; }   /* نهاية: في مكانه */
+}
+
+/* أزرار الفوتر تطلع من تحت */
+@keyframes button-slide-up {
+    from { transform: translateY(40px); opacity: 0; }    /* بداية: تحت وشفاف */
+    to   { transform: translateY(0);    opacity: 1; }    /* نهاية: في مكانه */
+}
+
+/* مربع التواصل: يبدأ ضيق جدًا في منتصف مكانه ثم يتوسع للعرض الكامل (قص بدل تغيير العرض عشان الارتفاع ما يتغيرش) */
+@keyframes glass-expand {
+    from { clip-path: inset(0 calc(50% - 26px) round clamp(28px, 6vw, 50px)); opacity: 0; } /* شريط عرضه ~52px */
+    20%  { opacity: 1; }                                 /* يظهر الشريط الأول */
+    to   { clip-path: inset(0 0 round clamp(28px, 6vw, 50px)); opacity: 1; }  /* العرض الكامل */
+}
+
+/* ظهور تدريجي لنص مربع التواصل */
+@keyframes card-text-in {
+    from { opacity: 0; transform: translateY(8px); }     /* مخفي وتحت شوية */
+    to   { opacity: 1; transform: translateY(0); }       /* ظاهر في مكانه */
+}
+
+/* الفوتر (صفحة التواصل) يطلع من تحت: عكس الهيدر بنفس المدة */
+@keyframes footer-slide-up {
+    from { transform: translateY(80px); opacity: 0; }    /* بداية: تحت الشاشة وشفاف */
+    to   { transform: translateY(0);    opacity: 1; }    /* نهاية: في مكانه */
+}
+
+/* حاوية الأزرار العائمة تطلع من تحت لفوق */
+@keyframes toolbar-slide-up {
+    from { transform: translateY(60px); opacity: 0; }    /* بداية: تحت وشفافة */
+    to   { transform: translateY(0);    opacity: 1; }    /* نهاية: في مكانها */
+}
+
+/* الأزرار العائمة تتحرك داخل الحاوية بعد ظهورها */
+@keyframes button-pop-up {
+    from { transform: translateY(24px) scale(.8); opacity: 0; } /* بداية: أصغر وتحت وشفاف */
+    to   { transform: translateY(0) scale(1);     opacity: 1; } /* نهاية: حجم طبيعي */
+}
+
+/* ظهور البطاقات واللوحات عند السكرول */
+@keyframes reveal-up {
+    from { transform: translateY(38px); opacity: 0; }    /* بداية: تحت وشفافة */
+    to   { transform: translateY(0);    opacity: 1; }    /* نهاية: في مكانها */
+}
+
+/* ظهور تدريجي */
+@keyframes fade-in {
+    from { opacity: 0; }                                 /* بداية: شفاف */
+    to   { opacity: 1; }                                 /* نهاية: ظاهر */
+}
+
+/* دخول العنوان والوصف من الجنب (المسافة من --slide-from) */
+@keyframes slide-in {
+    from { opacity: 0; transform: translateX(var(--slide-from)); } /* بداية: بعيد وشفاف */
+    to   { opacity: 1; transform: translateX(0); }       /* نهاية: في مكانه */
+}
+
+/* الدائرة بتطلع شوية لفوق وهي بتظهر */
+@keyframes portrait-rise {
+    from { opacity: 0; transform: translateY(40px); }    /* بداية: شفافة وتحت شوية */
+    to   { opacity: 1; transform: translateY(0); }       /* نهاية: في مكانها */
+}
+
+/* ---- حركات الخلفية التقنية ---- */
+@keyframes tech-fade-in {
+    from { opacity: 0; }                                 /* بداية: شفافة */
+    to   { opacity: 1; }                                 /* نهاية: ظاهرة */
+}
+
+@keyframes tech-grid-pan {
+    from { transform: translate3d(0, 0, 0); }           /* بداية */
+    to   { transform: translate3d(64px, 64px, 0); }     /* نهاية: خانة كاملة */
+}
+
+@keyframes tech-snippet {
+    0%   { opacity: 0;   transform: translateY(14px); }
+    18%  { opacity: .35; }
+    82%  { opacity: .35; }
+    100% { opacity: 0;   transform: translateY(-26px); }
+}
+
+/* ==========================================================================
+   12) تقليل الحركة (لمن يفضّل ذلك في إعدادات الجهاز)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    /* عناصر الهيرو تظهر مباشرة بدون أنيميشن */
+    .hero__portrait,
+    .hero__photo,
+    .hero__title,
+    .hero__subtitle {
+        opacity: 1;                                      /* ظاهرة */
+        animation: none;                                 /* بدون حركة */
+    }
+
+    /* الخلفية التقنية ثابتة (الأرقام بيرسمها JS مرة واحدة) */
+    .tech-bg,
+    .tech-bg__grid {
+        animation: none;                                 /* بدون حركة */
+    }
+
+    .tech-bg__snippet {
+        animation: none;                                 /* بدون طفو */
+        opacity: .35;                                    /* ظاهرة بخفوت */
+    }
+
+    /* الهيرو يتحرك مع الصفحة بدل ما يثبت */
+    .hero {
+        position: static;                                /* بدون تثبيت */
+    }
+
+
+    /* تبديل الثيم فوري */
+    html::before,
+    html::after {
+        transition: none;                                /* بدون انتقال */
+    }
+
+    /* كل العناصر المتحركة تظهر مباشرة */
+    .skills-panel,
+    .project-card,
+    .service-card,
+    .social-bar__button,
+    .site-header,
+    .site-header__button,
+    .site-footer--fixed,
+    .glass,
+    .card p {
+        opacity: 1 !important;                           /* ظاهرة دايمًا */
+        animation: none !important;                      /* بدون حركة دخول */
+    }
+}
+
+
+/* ==========================================================================
+   13) التجاوب - من الأصغر للأكبر (Mobile First)
+   الأساس (بدون media) = الموبايل
+   ========================================================================== */
+
+/* ---------- من 521px فأكبر (موبايل كبير / تابلت صغير) ---------- */
+@media (min-width: 521px) {
+    .site-header {
+        height: 72px;                                    /* ≥521px: الهيدر أطول (72px) */
+        padding: 10px;                                   /* ≥521px: حشو أكبر */
+        gap: 5px;                                        /* ≥521px: مسافة أكبر بين الأزرار */
+    }
+
+    .site-header__button {
+        flex-direction: row;                             /* ≥521px: الأيقونة جنب النص */
+        gap: 5px;                                        /* ≥521px: مسافة بين الأيقونة والنص */
+        padding: 5px 6px;                                /* ≥521px: حشو أوسع */
+        font-size: 15px;                                 /* ≥521px: خط 15px */
+        border-radius: 40px;                             /* ≥521px: حواف أكبر */
+    }
+
+    .site-header__icon {
+        font-size: 17px;                                 /* ≥521px: أيقونة 17px */
+    }
+
+    .projects-slider {
+        --cards-visible: 2;                              /* ≥521px: مشروعين ظاهرين في نفس الوقت */
+    }
+}
+
+/* ---------- من 701px فأكبر (تابلت) ---------- */
+@media (min-width: 701px) {
+    .site-header__button {
+        gap: 8px;                                        /* ≥701px: مسافة أكبر بين الأيقونة والنص */
+        padding: 5px 8px;                                /* ≥701px: حشو أوسع */
+        font-size: 18px;                                 /* ≥701px: خط 18px */
+    }
+
+    .site-header__icon {
+        font-size: 20px;                                 /* ≥701px: أيقونة 20px */
+    }
+
+    .social-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr)); /* ≥701px: 4 أزرار في صف واحد */
+        border-radius: 40px;                             /* ≥701px: حواف أكبر */
+    }
+
+    .social-bar__button {
+        flex-direction: row;                             /* ≥701px: الأيقونة جنب النص */
+        gap: 6px;                                        /* ≥701px: مسافة بين الأيقونة والنص */
+        padding: 10px 8px;                               /* ≥701px: حشو أوسع */
+        font-size: 14px;                                 /* ≥701px: خط 14px */
+        border-radius: 30px;                             /* ≥701px: حواف أكبر */
+    }
+
+    .social-bar__icon {
+        font-size: 23px;                                 /* ≥701px: أيقونة 23px */
+    }
+}
+
+/* ---------- حتى 700px (موبايل): أزرار التواصل الخمسة في صف واحد ---------- */
+@media (max-width: 700px) {
+    .social-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr)); /* ≤700px: 4 أزرار في صف */
+        gap: 4px;                                        /* ≤700px: مسافة صغيرة */
+        width: 100%;                                     /* ≤700px: عرض كامل */
+        padding: 5px;                                    /* ≤700px: حشو صغير */
+        border-radius: 22px;                             /* ≤700px: حواف أصغر */
+    }
+
+    .social-bar__button {
+        flex-direction: column;                          /* ≤700px: الأيقونة فوق النص */
+        gap: 3px;                                        /* ≤700px: مسافة صغيرة */
+        padding: 7px 1px;                                /* ≤700px: حشو صغير */
+        font-size: clamp(8px, 2.4vw, 11px);              /* ≤700px: خط يصغر مع العرض */
+        border-radius: 13px;                             /* ≤700px: حواف أصغر */
+    }
+
+    .social-bar__icon {
+        font-size: clamp(14px, 4vw, 19px);               /* ≤700px: أيقونة تصغر مع العرض */
+    }
+}
+
+/* ---------- من 900px فأكبر: 3 مشاريع ظاهرين ---------- */
+@media (min-width: 900px) {
+    .projects-slider {
+        --cards-visible: 3;                              /* ≥900px: 3 مشاريع ظاهرين والباقي بالتمرير */
+    }
+}
+
+/*
+   أي شاشة عريضة (لابتوب، ديسكتوب، آيباد بالعرض، موبايل بالعرض):
+   الصورة على الشمال والاسم والنبذة على اليمين، ثابتين على الشاشة.
+*/
+@media (min-width: 900px), (min-aspect-ratio: 5/4) and (min-width: 540px) {
+    :root {
+        --photo-h: min(80svh, calc(100svh - 200px), 60vw); /* شاشة عريضة: الصورة بنفس نسبة المثال (حوالي 80% من الارتفاع) */
+        --text-shift: 0px;
+    }
+
+    .hero {
+        display: grid;                                   /* شاشة عريضة: عمودين (نص | صورة) */
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); /* في الصفحة العربية العمود الأول على اليمين: النص يمين والصورة شمال */
+        column-gap: 3vw;                                 /* مسافة بين العمودين */
+        align-items: end;                                /* الصورة ملزوقة في الأسفل */
+        padding: 0 clamp(16px, 5vw, 90px);               /* هوامش جانبية */
+        text-align: start;                               /* النص يبدأ من اليمين */
+    }
+
+    .hero__text {
+        grid-column: 1;                                  /* النص في العمود اليمين */
+        align-self: center;                              /* في منتصف الشاشة رأسيًا */
+        align-items: flex-start;                         /* يبدأ من اليمين */
+        padding-top: 40px;                               /* تعويض الهيدر */
+    }
+
+    .hero__portrait {
+        grid-column: 2;                                  /* الصورة في العمود الشمال */
+        justify-self: center;                            /* في منتصف عمودها */
+        margin-top: 0;                                   /* بدون هامش علوي */
+    }
+
+    .hero__title {
+        font-size: clamp(30px, 3.6vw, 60px);             /* خط يتناسب مع العرض */
+        transform-origin: right center;                  /* التصغير من اليمين */
+    }
+
+    .hero__subtitle {
+        font-size: clamp(16px, 1.8vw, 28px);             /* خط يتناسب مع العرض */
+        line-height: 1.6;                                /* ارتفاع السطر */
+        text-wrap: pretty;                               /* أسطر أنظف */
+        transform-origin: right center;                  /* التصغير من اليمين */
+    }
+}
+
+
+/* ---------- من 1025px فأكبر (لابتوب) ---------- */
+@media (min-width: 1025px) {
+    :root {
+        --section-gap: 130px;                            /* ≥1025px: مسافة أكبر بين الأقسام */
+    }
+}
+
+/* ---------- من 1100px فأكبر: الخدمات والمهارات جنب بعض ---------- */
+@media (min-width: 1100px) {
+    .sections-row {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); /* ≥1100px: الخدمات 3 أرباع | المهارات ربع */
+        gap: var(--row-gap);                             /* ≥1100px: مسافة قريبة بينهم */
+    }
+}
+
+/* ---------- الخدمات: عدد الأعمدة حسب عرض البطاقة نفسها (Container Queries) ---------- */
+@container (min-width: 420px) {
+    .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* بطاقة ≥420px: عمودين */
+    }
+
+    .service-card--extra {
+        grid-column: 1 / -1;                             /* بطاقة ≥420px: "خدمات أخرى" تمتد على الصف كله */
+    }
+
+    .service-card--extra .service-card__list {
+        columns: 2;                                      /* بطاقة ≥420px: القائمة على عمودين */
+    }
+}
+
+@container (min-width: 720px) {
+    .cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)); /* بطاقة ≥720px: 3 أعمدة */
+    }
+
+    .service-card--extra {
+        grid-column: auto;                               /* بطاقة ≥720px: "خدمات أخرى" في عمود عادي */
+    }
+
+    .service-card--extra .service-card__list {
+        columns: 1;                                      /* بطاقة ≥720px: القائمة عمود واحد */
+    }
+}
+
+
+/* ==========================================================================
+   15) سهم "انزل لتحت" في أول الصفحة (الرئيسية فقط)
+   ========================================================================== */
+.scroll-hint {
+    position: fixed;                                     /* ثابت أسفل الشاشة */
+    bottom: 18px;                                        /* مسافة من آخر الشاشة */
+    left: 50%;                                           /* منتصف أفقي */
+    z-index: 4;                                          /* تحت الهيدر والأزرار */
+    translate: -50% 0;                                   /* توسيط تام */
+    pointer-events: none;                                /* ما يمنعش الضغط */
+    opacity: .75;                                        /* أبيض شفاف */
+    transition: opacity .4s ease;                        /* اختفاء ناعم */
+    animation: fade-in .8s calc(2.6s + var(--intro-delay)) backwards; /* يظهر بعد دخول الهيرو */
+}
+
+.scroll-hint.is-hidden {
+    opacity: 0;                                          /* يختفي لما المستخدم ينزل */
+}
+
+/* ٣ أسهم فوق بعض قريبة من بعض (كل سهم مثلث بضلعين) */
+.scroll-hint__chevrons {
+    display: flex;                                       /* فوق بعض */
+    flex-direction: column;                              /* عمودي */
+    align-items: center;                                 /* توسيط */
+    animation: scroll-hint-bounce 1.6s ease-in-out infinite; /* نزول وطلوع للمجموعة */
+}
+
+.scroll-hint__chevron {
+    display: block;                                      /* عنصر عادي */
+    width: 14px;                                         /* حجم صغير */
+    height: 14px;                                        /* حجم صغير */
+    margin-top: -7px;                                    /* قريبة من بعض */
+    border-right: 2px solid #fff;                        /* ضلع أبيض */
+    border-bottom: 2px solid #fff;                       /* ضلع أبيض */
+    border-radius: 1px;                                  /* طرف ناعم */
+    rotate: 45deg;                                       /* شكل السهم لتحت */
+    animation: scroll-hint-wave 1.6s ease-in-out infinite; /* لمعان متتابع */
+}
+
+.scroll-hint__chevron:first-child {
+    margin-top: 0;                                       /* أول سهم بدون إزاحة */
+}
+
+.scroll-hint__chevron:nth-child(2) { animation-delay: .2s; }
+.scroll-hint__chevron:nth-child(3) { animation-delay: .4s; }
+
+@keyframes scroll-hint-bounce {
+    0%, 100% { translate: 0 -5px; }                      /* فوق */
+    50%      { translate: 0 5px; }                       /* تحت */
+}
+
+@keyframes scroll-hint-wave {
+    0%, 100% { opacity: .25; }                           /* باهت */
+    50%      { opacity: 1; }                             /* واضح */
+}
+
+.credit-copy {
+    text-align: center;
+}
+/* شاشات صغيرة جدًا: النص في سطر واحد بخط أصغر شوية عشان ما يتكسرش */
+@media (max-width: 359px) {
+    .site-header__label { font-size: 10px; white-space: nowrap; }
 }
 
 
@@ -1292,251 +1811,8 @@ html:not(.no-effects) .floating-toolbar__button:hover {
 
 
 /* ==========================================================================
-   9) الثيم الداكن (بيتفعل بإضافة .theme-dark على <html>)
+   8-ج) حركات الفضاء (النجوم)
    ========================================================================== */
-
-/* تبديل ناعم لألوان العناصر الرئيسية بين الثيمين */
-body,
-html,
-.site-header,
-.site-footer,
-.section__card,
-.section__badge,
-.skills-panel,
-.social-bar,
-.floating-toolbar {
-    transition: background-color var(--theme-duration) ease, color var(--theme-duration) ease,
-                border-color var(--theme-duration) ease, box-shadow var(--theme-duration) ease; /* تبديل ناعم */
-}
-
-/* متغيرات الثيم الداكن */
-html.theme-dark {
-    color-scheme: dark;                                  /* عناصر المتصفح الداكنة */
-    color: #f4f6ff;                                      /* نص فاتح */
-    --glass-bg: rgba(12, 15, 30, .48);                   /* زجاج داكن */
-    --glass-border: 1px solid rgba(180, 190, 255, .24);  /* حدود زجاج داكنة */
-    --surface-card: rgba(25, 29, 48, .94);               /* بطاقات داكنة */
-    --surface-panel: rgba(32, 37, 59, .94);              /* لوحات داكنة */
-    --section-glow: 0 20px 80px rgba(20, 30, 100, .2);   /* توهج أهدى */
-}
-
-/* الخلفية: الداكنة تظهر والفاتحة تختفي */
-html.theme-dark::before { opacity: 0; }                  /* إخفاء الخلفية الزرقاء */
-html.theme-dark::after { opacity: 1; }                   /* إظهار الخلفية الداكنة */
-
-/* ألوان النصوص داخل الأقسام في الثيم الداكن */
-html.theme-dark .section__badge-label,
-html.theme-dark .cards-grid,
-html.theme-dark .skills-panel,
-html.theme-dark .project-card,
-html.theme-dark .service-card {
-    color: #f4f6ff;                                      /* نص فاتح */
-}
-
-/* نص أزرار الهيدر في الثيم الداكن */
-html.theme-dark .site-header__button {
-    color: #f8faff;                                      /* نص فاتح */
-}
-
-/* أسهم الانتقال بين المشاريع في الثيم الداكن */
-html.theme-dark .projects-slider__arrow {
-    color: #f4f6ff;                                      /* سهم فاتح */
-    background: rgba(28, 33, 55, .86);                   /* زجاج داكن */
-    box-shadow: 0 4px 18px rgba(0, 0, 0, .45);           /* ظل بدل التوهج الأبيض */
-}
-
-html.theme-dark .projects-slider__arrow:hover:not(:disabled) {
-    background: rgba(48, 56, 92, .95);                   /* أفتح شوية عند الهوفر */
-}
-
-html.theme-dark .projects-slider__arrow:focus-visible {
-    outline-color: #aab4ff;                              /* إطار تركيز مناسب للداكن */
-}
-
-/* صفحة التواصل في الثيم الداكن: الإطار الزجاجي والمربع اللي فيه البريد */
-html.theme-dark .glass {
-    border-color: rgba(180, 190, 255, .24);              /* حدود زجاج داكنة */
-    background: rgba(12, 15, 30, .45);                   /* زجاج داكن */
-}
-
-html.theme-dark .card {
-    background: rgba(25, 29, 48, .94);                   /* نفس لون البطاقات الداكنة */
-    color: #f4f6ff;                                      /* نص فاتح */
-}
-
-/* هوفر الأزرار العائمة في الثيم الداكن: ظل داكن بدل التوهج الأبيض */
-html.theme-dark:not(.no-effects) .floating-toolbar__button:hover {
-    background-color: rgba(40, 47, 78, .98);             /* داكن أفتح شوية */
-    box-shadow: 0 0 10px 2px rgba(0, 0, 0, .75), 0 0 26px 6px rgba(5, 8, 30, .7); /* ظل داكن */
-}
-
-/* الأزرار العائمة في الثيم الداكن */
-html.theme-dark .floating-toolbar__button {
-    background: rgba(28, 33, 55, .96);                   /* خلفية داكنة */
-    color: #fff;                                         /* أيقونة بيضاء */
-}
-
-
-/* ==========================================================================
-   10) ظهور العناصر عند الوصول إليها بالسكرول (الكلاس is-visible بيضيفه script.js)
-   ========================================================================== */
-
-/* قبل الظهور: العناصر مخفية */
-.skills-panel,
-.project-card,
-.service-card {
-    opacity: 0;                                          /* مخفية لحد ما تدخل الشاشة */
-}
-
-/* بعد الظهور: تظهر بحركة صعود. الأنيميشن (مش transition) عشان الهوفر ما يتأخرش */
-.skills-panel.is-visible,
-.project-card.is-visible,
-.service-card.is-visible {
-    opacity: 1;                                          /* ظاهرة */
-    animation: reveal-up .8s var(--ease-out) backwards;  /* صعود ناعم من تحت */
-}
-
-/* ظهور متتابع للبطاقات */
-.project-card:nth-child(2),
-.service-card:nth-child(2) { animation-delay: .12s; }    /* البطاقة التانية بعد .12 ثانية */
-.project-card:nth-child(3),
-.service-card:nth-child(3) { animation-delay: .24s; }    /* البطاقة التالتة بعد .24 ثانية */
-
-/* أزرار فوتر الصفحة الرئيسية: مخفية لحد ما الفوتر يدخل الشاشة */
-.site-footer:not(.site-footer--fixed):not(.is-visible) .social-bar__button {
-    opacity: 0;                                          /* مخفية */
-}
-
-/* بعد ظهور الفوتر: الأزرار تطلع من تحت بالتتابع */
-.site-footer.is-visible .social-bar__button {
-    animation: button-slide-up .7s var(--ease-out) backwards; /* صعود ناعم */
-}
-
-/* تتابع ظهور أزرار الفوتر */
-.site-footer.is-visible .social-bar__button:nth-child(1) { animation-delay: .05s; } /* الأول */
-.site-footer.is-visible .social-bar__button:nth-child(2) { animation-delay: .15s; } /* التاني */
-.site-footer.is-visible .social-bar__button:nth-child(3) { animation-delay: .25s; } /* التالت */
-.site-footer.is-visible .social-bar__button:nth-child(4) { animation-delay: .35s; } /* الرابع */
-.site-footer.is-visible .social-bar__button:nth-child(5) { animation-delay: .45s; } /* الخامس */
-
-/* صفحة التواصل: أزرار الفوتر تطلع بنفس توقيت وتتابع أزرار الهيدر بالظبط */
-.site-footer--fixed .social-bar__button {
-    animation: button-slide-up .8s var(--ease-out) backwards; /* نفس مدة نزول أزرار الهيدر */
-}
-.site-footer--fixed .social-bar__button:nth-child(1) { animation-delay: calc(var(--intro-delay) + .25s); } /* الأول */
-.site-footer--fixed .social-bar__button:nth-child(2) { animation-delay: calc(var(--intro-delay) + .31s); } /* التاني */
-.site-footer--fixed .social-bar__button:nth-child(3) { animation-delay: calc(var(--intro-delay) + .37s); } /* التالت */
-.site-footer--fixed .social-bar__button:nth-child(4) { animation-delay: calc(var(--intro-delay) + .43s); } /* الرابع */
-.site-footer--fixed .social-bar__button:nth-child(5) { animation-delay: calc(var(--intro-delay) + .49s); } /* الخامس */
-
-
-/* ==========================================================================
-   11) الحركات (Keyframes)
-   ========================================================================== */
-
-/* الهيدر ينزل من فوق */
-@keyframes header-slide-down {
-    from { transform: translateY(-80px); opacity: 0; }   /* بداية: فوق الشاشة وشفاف */
-    to   { transform: translateY(0);     opacity: 1; }   /* نهاية: في مكانه وظاهر */
-}
-
-/* أزرار الهيدر تنزل من فوق */
-@keyframes button-slide-down {
-    from { transform: translateY(-60px); opacity: 0; }   /* بداية: فوق وشفاف */
-    to   { transform: translateY(0);     opacity: 1; }   /* نهاية: في مكانه */
-}
-
-/* أزرار الفوتر تطلع من تحت */
-@keyframes button-slide-up {
-    from { transform: translateY(40px); opacity: 0; }    /* بداية: تحت وشفاف */
-    to   { transform: translateY(0);    opacity: 1; }    /* نهاية: في مكانه */
-}
-
-/* مربع التواصل: يبدأ ضيق جدًا في منتصف مكانه ثم يتوسع للعرض الكامل (قص بدل تغيير العرض عشان الارتفاع ما يتغيرش) */
-@keyframes glass-expand {
-    from { clip-path: inset(0 calc(50% - 26px) round clamp(28px, 6vw, 50px)); opacity: 0; } /* شريط عرضه ~52px */
-    20%  { opacity: 1; }                                 /* يظهر الشريط الأول */
-    to   { clip-path: inset(0 0 round clamp(28px, 6vw, 50px)); opacity: 1; }  /* العرض الكامل */
-}
-
-/* ظهور تدريجي لنص مربع التواصل */
-@keyframes card-text-in {
-    from { opacity: 0; transform: translateY(8px); }     /* مخفي وتحت شوية */
-    to   { opacity: 1; transform: translateY(0); }       /* ظاهر في مكانه */
-}
-
-/* الفوتر (صفحة التواصل) يطلع من تحت: عكس الهيدر بنفس المدة */
-@keyframes footer-slide-up {
-    from { transform: translateY(80px); opacity: 0; }    /* بداية: تحت الشاشة وشفاف */
-    to   { transform: translateY(0);    opacity: 1; }    /* نهاية: في مكانه */
-}
-
-/* حاوية الأزرار العائمة تطلع من تحت لفوق */
-@keyframes toolbar-slide-up {
-    from { transform: translateY(60px); opacity: 0; }    /* بداية: تحت وشفافة */
-    to   { transform: translateY(0);    opacity: 1; }    /* نهاية: في مكانها */
-}
-
-/* الأزرار العائمة تتحرك داخل الحاوية بعد ظهورها */
-@keyframes button-pop-up {
-    from { transform: translateY(24px) scale(.8); opacity: 0; } /* بداية: أصغر وتحت وشفاف */
-    to   { transform: translateY(0) scale(1);     opacity: 1; } /* نهاية: حجم طبيعي */
-}
-
-/* ظهور البطاقات واللوحات عند السكرول */
-@keyframes reveal-up {
-    from { transform: translateY(38px); opacity: 0; }    /* بداية: تحت وشفافة */
-    to   { transform: translateY(0);    opacity: 1; }    /* نهاية: في مكانها */
-}
-
-/* ظهور تدريجي */
-@keyframes fade-in {
-    from { opacity: 0; }                                 /* بداية: شفاف */
-    to   { opacity: 1; }                                 /* نهاية: ظاهر */
-}
-
-/* دخول العنوان والوصف من الجنب (المسافة من --slide-from) */
-@keyframes slide-in {
-    from { opacity: 0; transform: translateX(var(--slide-from)); } /* بداية: بعيد وشفاف */
-    to   { opacity: 1; transform: translateX(0); }       /* نهاية: في مكانه */
-}
-
-/* الدائرة بتطلع شوية لفوق وهي بتظهر */
-@keyframes portrait-rise {
-    from { opacity: 0; transform: translateY(0); }       /* بداية: شفافة */
-    to   { opacity: 1; transform: translateY(calc(-30 * var(--unit))); } /* نهاية: طلعت لفوق */
-}
-
-/* الأيقونات تخرج من الشخص لمكانها */
-@keyframes tech-emerge {
-    from { opacity: 0; transform: translate(calc(var(--from-x) * var(--unit)), calc(var(--from-y) * var(--unit))); } /* بداية: جوه الدائرة */
-    to   { opacity: 1; transform: translate(calc(var(--to-x) * var(--unit)), calc(var(--to-y) * var(--unit))); }     /* نهاية: مكانها حوالين الشخص */
-}
-
-/* الأيقونات من ضبابية لواضحة */
-@keyframes tech-focus {
-    from { transform: scale(.85); filter: blur(14px); }  /* بداية: أصغر وضبابية */
-    to   { transform: scale(1);   filter: blur(0); }     /* نهاية: واضحة */
-}
-
-/* الطفو المستمر للأيقونات */
-@keyframes tech-float {
-    0%   { transform: translate(0, 0) rotate(0deg); }    /* البداية: في مكانها */
-    50%  { transform: translate(calc(var(--float-x) * var(--unit)), calc(var(--float-y) * var(--unit) * -1)) rotate(var(--float-rotation)); } /* منتصف: فوق ويمين */
-    100% { transform: translate(calc(var(--float-x) * var(--unit) * -1), calc(var(--float-y) * var(--unit))) rotate(calc(var(--float-rotation) * -1)); } /* نهاية: تحت وشمال */
-}
-
-/* ظهور الهالة */
-@keyframes glow-in {
-    from { opacity: 0; }                                 /* بداية: شفافة */
-    to   { opacity: var(--glow-opacity, 1); }            /* نهاية: الشفافية المحددة للعنصر */
-}
-
-/* نبض الهالة */
-@keyframes glow-pulse {
-    from { opacity: 1;  scale: 1; }                      /* بداية: كاملة */
-    to   { opacity: .8; scale: 1.05; }                   /* نهاية: أهدى وأكبر شوية */
-}
 
 /* لمعان النجوم */
 @keyframes star-twinkle {
@@ -1550,445 +1826,19 @@ html.theme-dark .floating-toolbar__button {
     to   { transform: translate(var(--drift-x), var(--drift-y)); } /* إزاحة صغيرة */
 }
 
-
-/* ==========================================================================
-   12) تقليل الحركة (لمن يفضّل ذلك في إعدادات الجهاز)
-   ========================================================================== */
+/* تقليل الحركة: النجوم ثابتة */
 @media (prefers-reduced-motion: reduce) {
-    /* عناصر الهيرو تظهر مباشرة بدون أنيميشن */
-    .hero__portrait,
-    .hero__photo,
-    .hero__title,
-    .hero__subtitle,
-    .tech-icon {
-        opacity: 1;                                      /* ظاهرة */
-        animation: none;                                 /* بدون حركة */
-    }
-
-    /* الهالة والتوهج بدون حركة */
-    .hero__portrait::before,
-    .hero__glow {
-        opacity: 1;                                      /* ظاهرة */
-        animation: none;                                 /* بدون حركة */
-    }
-
-    /* النجوم ثابتة */
     .stars__star {
         animation: none;                                 /* بدون لمعان */
         opacity: var(--hi);                              /* ظاهرة */
     }
-    
-    /* الهيرو يتحرك مع الصفحة بدل ما يثبت */
-    .hero {
-        position: static;                                /* بدون تثبيت */
-    }
-
-    /* الدائرة في مكانها النهائي */
-    .hero__portrait {
-        transform: translateY(calc(-30 * var(--unit)));  /* مكانها بعد الطلوع */
-    }
-
-    /* الأيقونات في مكانها النهائي */
-    .tech-icon {
-        transform: translate(calc(var(--to-x) * var(--unit)), calc(var(--to-y) * var(--unit))); /* مكانها حوالين الشخص */
-    }
-
-    /* بدون ضبابية أو طفو */
-    .tech-icon__entrance,
-    .tech-icon__floating {
-        animation: none;                                 /* بدون حركة */
-    }
-
-    /* تبديل الثيم فوري */
-    html::before,
-    html::after {
-        transition: none;                                /* بدون انتقال */
-    }
-
-    /* كل العناصر المتحركة تظهر مباشرة */
-    .skills-panel,
-    .project-card,
-    .service-card,
-    .social-bar__button,
-    .floating-toolbar,
-    .floating-toolbar__button,
-    .site-header,
-    .site-header__button,
-    .site-footer--fixed,
-    .glass,
-    .card p {
-        opacity: 1 !important;                           /* ظاهرة دايمًا */
-        animation: none !important;                      /* بدون حركة دخول */
-    }
 }
 
-
-/* ==========================================================================
-   13) التجاوب - من الأصغر للأكبر (Mobile First)
-   الأساس (بدون media) = الموبايل
-   ========================================================================== */
-
-/* ---------- من 521px فأكبر (موبايل كبير / تابلت صغير) ---------- */
-@media (min-width: 521px) {
-    .site-header {
-        height: 72px;                                    /* ≥521px: الهيدر أطول (72px) */
-        padding: 10px;                                   /* ≥521px: حشو أكبر */
-        gap: 5px;                                        /* ≥521px: مسافة أكبر بين الأزرار */
-    }
-
-    .site-header__button {
-        flex-direction: row;                             /* ≥521px: الأيقونة جنب النص */
-        gap: 5px;                                        /* ≥521px: مسافة بين الأيقونة والنص */
-        padding: 5px 6px;                                /* ≥521px: حشو أوسع */
-        font-size: 15px;                                 /* ≥521px: خط 15px */
-        border-radius: 40px;                             /* ≥521px: حواف أكبر */
-    }
-
-    .site-header__icon {
-        font-size: 17px;                                 /* ≥521px: أيقونة 17px */
-    }
-
-    .projects-slider {
-        --cards-visible: 2;                              /* ≥521px: مشروعين ظاهرين في نفس الوقت */
-    }
-}
-
-/* ---------- من 701px فأكبر (تابلت) ---------- */
-@media (min-width: 701px) {
-    .site-header__button {
-        gap: 8px;                                        /* ≥701px: مسافة أكبر بين الأيقونة والنص */
-        padding: 5px 8px;                                /* ≥701px: حشو أوسع */
-        font-size: 18px;                                 /* ≥701px: خط 18px */
-    }
-
-    .site-header__icon {
-        font-size: 20px;                                 /* ≥701px: أيقونة 20px */
-    }
-
-    .social-bar {
-        grid-template-columns: repeat(4, minmax(0, 1fr)); /* ≥701px: 4 أزرار في صف واحد */
-        border-radius: 40px;                             /* ≥701px: حواف أكبر */
-    }
-
-    .social-bar__button {
-        flex-direction: row;                             /* ≥701px: الأيقونة جنب النص */
-        gap: 6px;                                        /* ≥701px: مسافة بين الأيقونة والنص */
-        padding: 10px 8px;                               /* ≥701px: حشو أوسع */
-        font-size: 14px;                                 /* ≥701px: خط 14px */
-        border-radius: 30px;                             /* ≥701px: حواف أكبر */
-    }
-
-    .social-bar__icon {
-        font-size: 23px;                                 /* ≥701px: أيقونة 23px */
-    }
-}
-
-/* ---------- حتى 700px (موبايل): أزرار التواصل الخمسة في صف واحد ---------- */
-@media (max-width: 700px) {
-    .social-bar {
-        grid-template-columns: repeat(4, minmax(0, 1fr)); /* ≤700px: 4 أزرار في صف */
-        gap: 4px;                                        /* ≤700px: مسافة صغيرة */
-        width: 100%;                                     /* ≤700px: عرض كامل */
-        padding: 5px;                                    /* ≤700px: حشو صغير */
-        border-radius: 22px;                             /* ≤700px: حواف أصغر */
-    }
-
-    .social-bar__button {
-        flex-direction: column;                          /* ≤700px: الأيقونة فوق النص */
-        gap: 3px;                                        /* ≤700px: مسافة صغيرة */
-        padding: 7px 1px;                                /* ≤700px: حشو صغير */
-        font-size: clamp(8px, 2.4vw, 11px);              /* ≤700px: خط يصغر مع العرض */
-        border-radius: 13px;                             /* ≤700px: حواف أصغر */
-    }
-
-    .social-bar__icon {
-        font-size: clamp(14px, 4vw, 19px);               /* ≤700px: أيقونة تصغر مع العرض */
-    }
-}
-
-/* ---------- من 900px فأكبر: 3 مشاريع ظاهرين ---------- */
-@media (min-width: 900px) {
-    .projects-slider {
-        --cards-visible: 3;                              /* ≥900px: 3 مشاريع ظاهرين والباقي بالتمرير */
-    }
-}
-
-/*
-   أي شاشة عريضة (لابتوب، ديسكتوب، آيباد بالعرض، موبايل بالعرض):
-   الصورة في عمود والاسم والوصف في عمود، والمقاس بيتحسب بحيث يظهر كله.
-*/
-@media (min-width: 900px), (min-aspect-ratio: 5/4) and (min-width: 540px) {
-    :root {
-        --unit: max(.3px, min(calc((100vw - 90px - var(--hero-text-width)) * .00167), calc((100svh - 130px) * .00168), .92px)); /* شاشة عريضة: الوحدة بتحسب مع عمود النص */
-        --text-shift: clamp(0px, calc(100vw - 1180px), 100px); /* شاشة عريضة: إزاحة النص للجنب (صفر على الضيقة وتوصل 100px من 1280px) */
-    }
-
-    .hero {
-        display: grid;                                   /* شاشة عريضة: عمودين (صورة | نص) */
-        grid-template-columns: calc(594 * var(--unit)) minmax(0, var(--hero-text-width)); /* عمود الصورة + عمود النص */
-        grid-template-rows: repeat(2, calc(225 * var(--unit) + 5px)); /* صفين للاسم والوصف */
-        justify-content: center;                         /* توسيط الأعمدة أفقيًا */
-        align-content: center;                           /* توسيط الصفوف رأسيًا */
-        align-items: normal;                             /* إلغاء توسيط موبايل */
-        column-gap: 56px;                                /* مسافة بين الصورة والنص */
-        padding-top: calc(92px + 135 * var(--unit));     /* مكان الهيدر والأيقونات */
-        text-align: start;                               /* النص يبدأ من اليمين */
-    }
-
-    .hero__portrait {
-        grid-column: 1;                                  /* الدائرة في العمود الأول */
-        grid-row: 1 / 3;                                 /* وتمتد على الصفين */
-        margin: 0 auto;                                  /* بدون هامش سفلي */
-    }
-
-    .hero__title {
-        grid-column: 2;                                  /* الاسم في العمود التاني */
-        grid-row: 1;                                     /* الصف الأول */
-        align-self: end;                                 /* ملزوق في أسفل الصف */
-        top: calc(-30 * var(--unit));                    /* يتوسط مع حركة الدائرة */
-        right: var(--text-shift);                        /* إزاحة جانبية */
-        transform-origin: right center;                  /* التصغير من اليمين */
-        margin: 0;                                       /* بدون هامش */
-        font-size: clamp(24px, 3vw, 40px);               /* خط يتناسب مع العرض */
-    }
-
-    .hero__subtitle {
-        grid-column: 2;                                  /* الوصف في العمود التاني */
-        grid-row: 2;                                     /* الصف التاني */
-        align-self: start;                               /* ملزوق في أعلى الصف */
-        top: calc(-30 * var(--unit));                    /* يتوسط مع حركة الدائرة */
-        right: var(--text-shift);                        /* إزاحة جانبية */
-        transform-origin: right center;                  /* التصغير من اليمين */
-        font-size: clamp(15px, 1.7vw, 24px);             /* خط يتناسب مع العرض */
-        line-height: 1.5;                                /* ارتفاع السطر */
-        text-wrap: pretty;                               /* أسطر أنظف */
-    }
-}
-
-/* ---------- من 1025px فأكبر (لابتوب) ---------- */
-@media (min-width: 1025px) {
-    :root {
-        --section-gap: 130px;                            /* ≥1025px: مسافة أكبر بين الأقسام */
-    }
-}
-
-/* ---------- من 1100px فأكبر: الخدمات والمهارات جنب بعض ---------- */
-@media (min-width: 1100px) {
-    .sections-row {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); /* ≥1100px: الخدمات 3 أرباع | المهارات ربع */
-        gap: var(--row-gap);                             /* ≥1100px: مسافة قريبة بينهم */
-    }
-}
-
-/* ---------- الخدمات: عدد الأعمدة حسب عرض البطاقة نفسها (Container Queries) ---------- */
-@container (min-width: 420px) {
-    .cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)); /* بطاقة ≥420px: عمودين */
-    }
-
-    .service-card--extra {
-        grid-column: 1 / -1;                             /* بطاقة ≥420px: "خدمات أخرى" تمتد على الصف كله */
-    }
-
-    .service-card--extra .service-card__list {
-        columns: 2;                                      /* بطاقة ≥420px: القائمة على عمودين */
-    }
-}
-
-@container (min-width: 720px) {
-    .cards-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr)); /* بطاقة ≥720px: 3 أعمدة */
-    }
-
-    .service-card--extra {
-        grid-column: auto;                               /* بطاقة ≥720px: "خدمات أخرى" في عمود عادي */
-    }
-
-    .service-card--extra .service-card__list {
-        columns: 1;                                      /* بطاقة ≥720px: القائمة عمود واحد */
-    }
-}
-
-
-/* ==========================================================================
-   14) إيقاف التأثيرات (بيتفعل بإضافة .no-effects على <html> من زر إيقاف التأثيرات)
-   - بيوقف السكرول الناعم وكل الحركات
-   - الخلفية بتفضل تدرج الثيم (فاتح/داكن) زي المنصة، والضغط على الزر تاني بيرجّع كل حاجة
-   ========================================================================== */
-
-/* موضع زر التأثيرات في صفحة التواصل: فوق الفوتر الثابت */
-.floating-toolbar--contact {
-    bottom: 180px;                                       /* موبايل: فوق الفوتر (٣ أعمدة في صفين) */
-}
-
-@media (min-width: 701px), (max-height: 520px) {
-    .floating-toolbar--contact {
-        bottom: 140px;                                   /* الفوتر أقصر: صف واحد */
-    }
-}
-
-/* ---------- لا حركة ولا انتقالات ولا سكرول ناعم ---------- */
-html.no-effects,
-html.no-effects *,
-html.no-effects *::before,
-html.no-effects *::after {
-    animation: none !important;                          /* بدون أي أنيميشن */
-    scroll-behavior: auto !important;                    /* بدون سكرول ناعم */
-}
-
-/* بدون انتقالات، ما عدا هوفر أزرار الهيدر والفوتر (بيفضل شغال) */
-html.no-effects,
-html.no-effects :not(.site-header__button):not(.site-header__button *):not(.social-bar__button):not(.social-bar__button *),
-html.no-effects :not(.site-header__button):not(.social-bar__button)::before,
-html.no-effects :not(.site-header__button):not(.social-bar__button)::after {
-    transition: none !important;
-}
-
-/* حركة الأيقونات حول الشخصية بتفضل شغالة */
-html.no-effects .tech-icon__floating {
-    animation: tech-float var(--float-duration) ease-in-out infinite alternate !important;
-}
-
-/* ---------- الخلفية ----------
-   نفس خلفية المنصة عند إيقاف التأثيرات: تدرج الثيم الفاتح أو الداكن زي ما هو (html::before / html::after
-   وقواعد .theme-dark اللي فوق)، والتبديل بينهم فوري. */
-html.no-effects::before,
-html.no-effects::after {
-    transition: none !important;                         /* تبديل الثيم فوري بدون انتقال */
-}
-
-/* الفضاء والنجوم والسدم مخفية */
-html.no-effects .cosmos,
-html.no-effects .stars {
-    display: none !important;
-}
-
-/* ---------- لا تدرجات لونية في باقي العناصر ---------- */
-html.no-effects {
-    --gradient-button: linear-gradient(#3aa8ff, #3aa8ff); /* أزرار الزيارة أزرق فاتح بلون واحد */
-}
-
-html.no-effects .hero__portrait::before {
-    display: none;                                       /* إخفاء الهالة الإشعاعية المتدرجة */
-}
-
-/* ---------- الهيرو ثابت في مكانه النهائي (بدون تأثير السكرول) ---------- */
-html.no-effects .hero {
-    --subtitle-progress: 0 !important;
-    --title-progress: 0 !important;
-    --portrait-progress: 0 !important;
-    --icons-retract: 0 !important;
-    --icons-fade: 0 !important;
-    position: static;                                    /* يتحرك مع الصفحة بدل ما يثبت */
-}
-
-html.no-effects .hero.is-gone {
-    visibility: visible;                                 /* ما يختفيش */
-}
-
-html.no-effects .hero__portrait,
-html.no-effects .hero__photo,
-html.no-effects .hero__title,
-html.no-effects .hero__subtitle,
-html.no-effects .tech-icon {
-    opacity: 1;                                          /* ظاهرة */
-}
-
-html.no-effects .hero__glow {
-    opacity: var(--glow-opacity, 1);                     /* الشفافية النهائية للتوهج */
-}
-
-html.no-effects .hero__portrait {
-    transform: translateY(calc(-30 * var(--unit)));      /* مكانها النهائي */
-}
-
-html.no-effects .tech-icon {
-    transform: translate(calc(var(--to-x) * var(--unit)), calc(var(--to-y) * var(--unit))); /* مكانها حوالين الشخص */
-}
-
-/* ---------- كل العناصر المتحركة تظهر مباشرة ---------- */
-html.no-effects .skills-panel,
-html.no-effects .project-card,
-html.no-effects .service-card,
-html.no-effects .social-bar__button,
-html.no-effects .floating-toolbar,
-html.no-effects .floating-toolbar__button,
-html.no-effects .site-header,
-html.no-effects .site-header__button,
-html.no-effects .site-footer,
-html.no-effects .glass {
-    opacity: 1 !important;                               /* ظاهرة دايمًا */
-}
-
-
-/* ==========================================================================
-   15) سهم "انزل لتحت" في أول الصفحة (الرئيسية فقط)
-   ========================================================================== */
-.scroll-hint {
-    position: fixed;                                     /* ثابت أسفل الشاشة */
-    bottom: 18px;                                        /* مسافة من آخر الشاشة */
-    left: 50%;                                           /* منتصف أفقي */
-    z-index: 4;                                          /* تحت الهيدر والأزرار */
-    translate: -50% 0;                                   /* توسيط تام */
-    pointer-events: none;                                /* ما يمنعش الضغط */
-    opacity: .75;                                        /* أبيض شفاف */
-    transition: opacity .4s ease;                        /* اختفاء ناعم */
-    animation: fade-in .8s calc(2.6s + var(--intro-delay)) backwards; /* يظهر بعد دخول الهيرو */
-}
-
-.scroll-hint.is-hidden {
-    opacity: 0;                                          /* يختفي لما المستخدم ينزل */
-}
-
-/* ٣ أسهم فوق بعض قريبة من بعض (كل سهم مثلث بضلعين) */
-.scroll-hint__chevrons {
-    display: flex;                                       /* فوق بعض */
-    flex-direction: column;                              /* عمودي */
-    align-items: center;                                 /* توسيط */
-    animation: scroll-hint-bounce 1.6s ease-in-out infinite; /* نزول وطلوع للمجموعة */
-}
-
-.scroll-hint__chevron {
-    display: block;                                      /* عنصر عادي */
-    width: 14px;                                         /* حجم صغير */
-    height: 14px;                                        /* حجم صغير */
-    margin-top: -7px;                                    /* قريبة من بعض */
-    border-right: 2px solid #fff;                        /* ضلع أبيض */
-    border-bottom: 2px solid #fff;                       /* ضلع أبيض */
-    border-radius: 1px;                                  /* طرف ناعم */
-    rotate: 45deg;                                       /* شكل السهم لتحت */
-    animation: scroll-hint-wave 1.6s ease-in-out infinite; /* لمعان متتابع */
-}
-
-.scroll-hint__chevron:first-child {
-    margin-top: 0;                                       /* أول سهم بدون إزاحة */
-}
-
-.scroll-hint__chevron:nth-child(2) { animation-delay: .2s; }
-.scroll-hint__chevron:nth-child(3) { animation-delay: .4s; }
-
-@keyframes scroll-hint-bounce {
-    0%, 100% { translate: 0 -5px; }                      /* فوق */
-    50%      { translate: 0 5px; }                       /* تحت */
-}
-
-@keyframes scroll-hint-wave {
-    0%, 100% { opacity: .25; }                           /* باهت */
-    50%      { opacity: 1; }                             /* واضح */
-}
-
-/* السهم بيفضل متحرك حتى لو التأثيرات مطفية */
-html.no-effects .scroll-hint__chevrons {
-    animation: scroll-hint-bounce 1.6s ease-in-out infinite !important;
-}
-
-html.no-effects .scroll-hint__chevron {
-    animation: scroll-hint-wave 1.6s ease-in-out infinite !important;
-}
-
-html.no-effects .scroll-hint__chevron:nth-child(2) { animation-delay: .2s !important; }
-html.no-effects .scroll-hint__chevron:nth-child(3) { animation-delay: .4s !important; }
-
-.credit-copy {
-    text-align: center;
+/* ===== زر إيقاف التأثير: فضاء صفحة التواصل (المجرة + زحل + السُدم + النجوم) =====
+   بيفضلوا ظاهرين وبتوقف حركتهم بس (دوران، تمايل، لمعان، انجراف) */
+.cosmos.is-off,
+.cosmos.is-off *,
+.stars.is-off,
+.stars.is-off * {
+    animation-play-state: paused !important;             /* توقف الحركة في مكانها */
 }

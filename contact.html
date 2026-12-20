@@ -46,14 +46,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Playwrite+DK+Loopet:wght@100..400&family=Rubik:wght@300..900&display=swap">
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playwrite+DK+Loopet:wght@100..400&family=Rubik:wght@300..900&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 <body>
-    <!-- ===== خلفية الفضاء: سُدم + غبار نجوم + مجرة درب التبانة (بيرسمهم script.js) ===== -->
+    <!-- ===== خلفية الفضاء: سُدم + غبار نجوم + مجرة درب التبانة + زحل (بيرسمهم script.js) ===== -->
     <div class="cosmos" aria-hidden="true">
         <div class="cosmos__nebulae"></div>
         <canvas class="cosmos__dust"></canvas>
@@ -67,9 +67,10 @@
     <!-- ===== الهيدر (نفس هيدر الرئيسية) ===== -->
     <header class="site-header">
         <button class="site-header__button site-header__button--home" type="button" data-nav="home"><i class="site-header__icon fa-solid fa-house" aria-hidden="true"></i><span class="site-header__label">الرئيسية</span></button>
-        <button class="site-header__button site-header__button--store" type="button" data-nav="store"><i class="site-header__icon fa-solid fa-store" aria-hidden="true"></i><span class="site-header__label">المتجر</span></button>
+        <button class="site-header__button site-header__button--store" type="button" data-nav="store"><i class="site-header__icon fa-solid fa-cart-shopping" aria-hidden="true"></i><span class="site-header__label">المتجر</span></button>
         <button class="site-header__button site-header__button--platform" type="button" data-nav="platform"><i class="site-header__icon fa-solid fa-layer-group" aria-hidden="true"></i><span class="site-header__label">المنصة</span></button>
         <button class="site-header__button site-header__button--contact" type="button" data-nav="contact"><i class="site-header__icon fa-solid fa-envelope" aria-hidden="true"></i><span class="site-header__label">تواصل معي</span></button>
+        <button class="site-header__button site-header__button--theme" type="button" aria-label="تفعيل الوضع الداكن" title="الوضع الداكن" data-action="toggle-theme"><span class="theme-switch" aria-hidden="true"><span class="theme-switch__thumb"></span><span class="theme-switch__circle theme-switch__circle--light"><svg class="theme-switch__icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8V5.2M18.5 5.5L16.8 7.2M21.2 12H18.8M18.5 18.5L16.8 16.8M12 21.2V18.8M5.5 18.5L7.2 16.8M2.8 12H5.2M5.5 5.5L7.2 7.2"/></svg></span><span class="theme-switch__circle theme-switch__circle--dark"><svg class="theme-switch__icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></span></button>
     </header>
 
     <!-- ===== المحتوى (فاضي حاليًا) ===== -->
@@ -94,13 +95,7 @@
 </div>
     </footer>
 
-    <!-- أزرار تبديل الثيم + إيقاف/تشغيل التأثيرات (نفس الرئيسية) -->
-    <div class="floating-toolbar floating-toolbar--contact">
-        <button class="floating-toolbar__button floating-toolbar__button--theme" type="button" aria-label="تفعيل الوضع الداكن" title="تبديل الوضع" data-action="toggle-theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
-        <button class="floating-toolbar__button floating-toolbar__button--effects" type="button" aria-label="إيقاف التأثيرات" aria-pressed="false" title="إيقاف التأثيرات" data-action="toggle-effects"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i></button>
-    </div>
-
-    <script src="script.js" defer></script>
+    <script src="script.js?v=5" defer></script>
 </body>
 
 </html>

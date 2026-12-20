@@ -1,14 +1,14 @@
 /* ==========================================================================
-   BashMobarmeg - ملف السكريبت الوحيد (للصفحة الرئيسية وصفحة التواصل)
+   Abo Shaheen - ملف السكريبت الوحيد (للصفحة الرئيسية وصفحة التواصل)
    كل الأكواد هنا، ومفيش أي سكريبت داخل ملفات الـ HTML.
 
    الفهرس:
    0) الإعدادات (الروابط + سرعات الحركة)   -> عدّل هنا بس
    1) أدوات مساعدة
-   2) النجوم  (2-ب: خلفية الفضاء)
+   2) الخلفية التقنية (أرقام 0 و 1) + خلفية الفضاء (صفحة التواصل) + زر إيقاف التأثير
    3) الهيرو + السكرول الناعم
    4) التنقل والروابط
-   5) الثيم + الأزرار العائمة
+   5) الثيم
    6) ظهور العناصر عند السكرول
    7) سلايدر المشاريع
    8) التشغيل
@@ -23,8 +23,8 @@
         // مفتاح حفظ الثيم في المتصفح
         themeStorageKey: "bashmobarmeg-theme",
 
-        // مفتاح حفظ حالة "إيقاف التأثيرات" في المتصفح (بيتشارك بين الرئيسية والتواصل)
-        effectsStorageKey: "bashmobarmeg-effects-off",
+        // مدة انتقال الثيم بالمللي ثانية (لازم تساوي --theme-duration في style.css)
+        themeDurationMs: 950,
 
         // الروابط: ضع الرابط بين علامتي الاقتباس (الفاضي = الزر مش بيعمل حاجة)
         urls: {
@@ -42,7 +42,19 @@
             }
         },
 
-        // النجوم: range = مسافة الحركة (بالبكسل) على طول الصفحة كلها. زوّدها = النجوم أسرع مع السكرول
+        // الخلفية التقنية (الأرقام النازلة)
+        techBackground: {
+            digits: {
+                speed: [16, 38],             // سرعة نزول الأعمدة (بكسل/ثانية): أقل = أبطأ
+                length: [9, 20],             // طول الذيل (عدد الأرقام)
+                density: 0.45,               // نسبة الأعمدة الشغالة من إجمالي الأعمدة
+                alpha: 0.3,                 // وضوح الذيل (0..1)
+                headAlpha: 0.6,             // وضوح رأس العمود
+                flipRate: 0.22               // سرعة تبدّل 0 و 1 (أقل = أهدى)
+            }
+        },
+
+        // النجوم (صفحة التواصل): range = مسافة الحركة (بالبكسل) على طول الصفحة. زوّدها = النجوم أسرع مع السكرول
         stars: {
             smoothing: 0.1,                  // نعومة اللحاق بالسكرول (أعلى = أسرع استجابة)
             layers: [
@@ -52,19 +64,20 @@
             ]
         },
 
-        // خلفية الفضاء: درب التبانة (يمين) + سُدم + غبار نجوم
+        // خلفية الفضاء (صفحة التواصل): درب التبانة (يمين) + زحل (شمال) + سُدم + غبار نجوم
         cosmos: {
             smoothing: 0.08,                 // نعومة اللحاق بالسكرول (أقل = أنعم)
             galaxy: { size: [0.36, 0.48], speed: 0.16, spin: 260, opacity: 0.75, blur: 2.2 },
-            saturn: { size: [0.30, 0.38], speed: 0.12, sway: 46, opacity: 0.75, blur: 2.2 },  // زحل (شمال) | sway = ثواني التمايل
+            saturn: { size: [0.30, 0.38], speed: 0.12, sway: 46, opacity: 0.75, blur: 2.2 },  // sway = ثواني التمايل
             // size = نسبة من عرض الشاشة (أدنى، أقصى) | speed = سرعة الطلوع مع السكرول (1 = نفس سرعة الصفحة)
             // spin = ثواني اللفة الكاملة | opacity = الوضوح | blur = الضبابية بالبكسل
-            nebulae: { count: 4, speed: 0.05 },                                         // عدد السُدم وسرعة طلوعها مع السكرول
-            dust: { count: 260, speed: 0.03 }                                           // عدد نجوم الغبار وسرعة طلوعها
+            nebulae: { count: 4, speed: 0.05 },   // عدد السُدم وسرعة طلوعها مع السكرول
+            dust: { count: 260, speed: 0.03 }     // عدد نجوم الغبار وسرعة طلوعها
         },
 
         // السكرول الناعم + اختفاء الهيرو
         scroll: {
+            heroFade: true,                  // الهيرو يصغر ويتبلور مع السكرول لما المحتوى يطلع فوقه
             scrollSmoothness: 9,             // أعلى = أسرع وأحدّ | أقل = أنعم وأطول قصورًا
             heroSmoothness: 7,               // نعومة حركة تصغير/اختفاء العناصر
             wheelMultiplier: 1,              // حساسية عجلة الماوس
@@ -92,14 +105,224 @@
     // أقصى مسافة سكرول ممكنة في الصفحة
     const getMaxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
 
-    // هل التأثيرات متوقفة دلوقتي؟ (الكلاس no-effects على <html>)
-    const effectsAreOff = () => document.documentElement.classList.contains("no-effects");
-
     // فتح رابط خارجي في تبويب جديد (يتجاهل الروابط الفاضية)
     const openExternalLink = (url) => {
         if (!url || url === "#") return;
         window.open(url, "_blank", "noopener,noreferrer");
     };
+
+
+    // حالة تشغيل / إيقاف تأثيرات الخلفية (مشتركة بين كل الصفحات ومحفوظة في المتصفح)
+    const EFFECTS_STORAGE_KEY = "tech-bg-enabled";
+    let effectsEnabled = true;
+    try { effectsEnabled = localStorage.getItem(EFFECTS_STORAGE_KEY) !== "0"; } catch (error) { /* التخزين غير متاح */ }
+    const effectsListeners = [];
+    const onEffectsChange = (listener) => effectsListeners.push(listener);
+
+
+    /* ======================================================================
+       2) الخلفية التقنية: أرقام 0 و 1 نازلة ببطء على canvas
+       - كل عمود له سرعة وطول وبداية مختلفة، ورأس العمود هو الأسطع والباقي بيخفت
+       - قيمة كل رقم ثابتة وهو نازل، وبتتبدل ببطء شديد (مش وميض)
+       - بتقف لما التبويب يتخبى، وبترسم إطار ثابت مع تقليل الحركة
+       ====================================================================== */
+    function initTechBackground() {
+        const root = document.documentElement;
+        const wrapper = document.querySelector(".tech-bg");
+        const canvas = wrapper?.querySelector(".tech-bg__digits");
+        const context = canvas?.getContext("2d");
+        if (!wrapper || !canvas || !context) return;
+
+        const { digits } = CONFIG.techBackground;
+        const fontFamily = '"JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace';
+
+        let width = 0, height = 0, dpr = 1;
+        let fontSize = 16, lineHeight = 20, columnWidth = 22;
+        let columns = [];
+        let frameId = 0;
+        let lastTime = 0;
+        let clock = 0;                          // وقت داخلي بالثواني (بيتوقف مع الإيقاف)
+
+        // ألوان الرقم والرأس (بتتحرك بنعومة عند تبديل الثيم)
+        const parseRgb = (value, fallback) => {
+            const parts = String(value).split(",").map((part) => parseFloat(part));
+            return parts.length === 3 && parts.every(Number.isFinite) ? parts : fallback;
+        };
+        const readColors = () => {
+            const style = getComputedStyle(wrapper);
+            return {
+                body: parseRgb(style.getPropertyValue("--digit-rgb"), [120, 196, 255]),
+                head: parseRgb(style.getPropertyValue("--digit-head-rgb"), [214, 240, 255])
+            };
+        };
+        let target = readColors();
+        let current = { body: [...target.body], head: [...target.head] };
+
+        // هاش بسيط ثابت: (عمود، صف، دفعة) -> 0..1
+        const hash = (a, b, c) => {
+            let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+            h = Math.imul(h ^ (h >>> 13), 1274126177);
+            return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+        };
+        const random = (min, max) => min + Math.random() * (max - min);
+
+        // إنشاء الأعمدة حسب عرض الشاشة
+        const build = () => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+
+            const narrow = width < 700;
+            fontSize = narrow ? 14 : 16;
+            lineHeight = Math.round(fontSize * 1.35);
+            columnWidth = narrow ? 20 : 26;
+
+            const count = Math.ceil(width / columnWidth);
+            columns = Array.from({ length: count }, (_, index) => ({
+                index,
+                active: Math.random() < digits.density,                 // بعض الأعمدة فاضية عشان الشكل مايبقاش مزدحم
+                speed: random(digits.speed[0], digits.speed[1]),        // بكسل/ثانية
+                length: Math.round(random(digits.length[0], digits.length[1])),
+                head: random(-height * 0.4, height * 1.1),              // بداية موزعة على الشاشة كلها
+                alpha: random(0.55, 1)                                  // شدة العمود
+            }));
+
+            context.setTransform(dpr, 0, 0, dpr, 0, 0);
+            context.font = `500 ${fontSize}px ${fontFamily}`;
+            context.textAlign = "center";
+            context.textBaseline = "middle";
+        };
+
+        const rgba = (rgb, alpha) => `rgba(${rgb[0] | 0}, ${rgb[1] | 0}, ${rgb[2] | 0}, ${alpha.toFixed(3)})`;
+
+        const draw = () => {
+            context.clearRect(0, 0, width, height);
+            context.font = `500 ${fontSize}px ${fontFamily}`;
+
+            for (const column of columns) {
+                if (!column.active) continue;
+                const x = column.index * columnWidth + columnWidth / 2;
+                const headRow = Math.floor(column.head / lineHeight);
+
+                for (let i = 0; i < column.length; i++) {
+                    const y = column.head - i * lineHeight;
+                    if (y < -lineHeight || y > height + lineHeight) continue;
+
+                    const row = headRow - i;
+                    const flipBatch = Math.floor(clock * digits.flipRate + hash(column.index, row, 7) * 10);
+                    const value = hash(column.index, row, flipBatch) < 0.5 ? "0" : "1";
+
+                    // الرأس أسطع، وبعده الذيل بيخفت بالتدريج
+                    const fade = 1 - i / column.length;
+                    if (i === 0) {
+                        context.fillStyle = rgba(current.head, digits.headAlpha * column.alpha);
+                    } else {
+                        context.fillStyle = rgba(current.body, digits.alpha * column.alpha * fade * fade);
+                    }
+                    context.fillText(value, x, y);
+                }
+            }
+        };
+
+        // تحريك الأعمدة (الزمن بالثواني)
+        const step = (deltaTime) => {
+            clock += deltaTime;
+            for (const column of columns) {
+                column.head += column.speed * deltaTime;
+                if (column.head - column.length * lineHeight > height) {
+                    // العمود خرج من تحت: يرجع من فوق بسرعة وطول جداد
+                    column.head = random(-height * 0.25, 0);
+                    column.speed = random(digits.speed[0], digits.speed[1]);
+                    column.length = Math.round(random(digits.length[0], digits.length[1]));
+                    column.active = Math.random() < digits.density;
+                    column.alpha = random(0.55, 1);
+                }
+            }
+        };
+
+        // ألوان الانتقال بين الثيمين: بتنتقل من القديم للجديد في نفس مدة انتقال الصفحة
+        let colorFrom = null;                    // الألوان لحظة بدء الانتقال
+        let colorStart = 0;                      // وقت بدء الانتقال
+        const easeColors = (now) => {
+            if (!colorFrom) return;
+            const t = clamp((now - colorStart) / CONFIG.themeDurationMs);
+            const eased = smoothstep(t);
+            for (const key of ["body", "head"]) {
+                for (let i = 0; i < 3; i++) {
+                    current[key][i] = colorFrom[key][i] + (target[key][i] - colorFrom[key][i]) * eased;
+                }
+            }
+            if (t >= 1) colorFrom = null;
+        };
+
+        const tick = (now) => {
+            frameId = 0;
+            if (document.hidden) {
+                lastTime = 0;
+                return;
+            }
+            const deltaTime = Math.min((now - (lastTime || now)) / 1000, 0.05);
+            lastTime = now;
+            easeColors(now);
+            step(deltaTime);
+            draw();
+            frameId = requestAnimationFrame(tick);
+        };
+
+        const start = () => {
+            if (!effectsEnabled) return;                 // الخلفية متوقفة بالزر
+            if (reducedMotionQuery.matches) {
+                draw();                                  // تقليل الحركة: إطار ثابت
+                return;
+            }
+            if (!frameId && !document.hidden) frameId = requestAnimationFrame(tick);
+        };
+
+        const stop = () => {
+            if (frameId) cancelAnimationFrame(frameId);
+            frameId = 0;
+            lastTime = 0;
+        };
+
+        // تغيير الثيم: نقرأ ألوان الثيم الجديد ونبدأ ننتقل ليها في نفس مدة انتقال الصفحة
+        new MutationObserver(() => {
+            target = readColors();
+            if (reducedMotionQuery.matches) {
+                current = { body: [...target.body], head: [...target.head] };
+                colorFrom = null;
+                draw();
+            } else {
+                colorFrom = { body: [...current.body], head: [...current.head] };
+                colorStart = performance.now();
+                start();
+            }
+        }).observe(root, { attributes: true, attributeFilter: ["class"] });
+
+        document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+
+        let resizeTimer = 0;
+        window.addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                build();
+                if (reducedMotionQuery.matches) draw();
+            }, 150);
+        });
+
+        // الإيقاف / التشغيل بيجي من زر التأثير (initEffectsToggle)
+        onEffectsChange((on) => (on ? start() : stop()));
+
+        build();
+        // نستنى الخط البرمجي لو اتحمّل (لو فشل بنكمل بالخط الاحتياطي)
+        const begin = () => { build(); start(); };
+        if (document.fonts?.load) {
+            document.fonts.load(`500 ${fontSize}px "JetBrains Mono"`).then(begin, begin);
+        } else {
+            start();
+        }
+    }
 
 
     /* ======================================================================
@@ -164,6 +387,7 @@
         // رسم الطبقات: كل طبقة بتتحرك بمدى مختلف لعمق وهمي
         const render = () => {
             frameId = 0;
+            if (!effectsEnabled) return;                 // متوقفة بالزر: النجوم ثابتة
             current += (target - current) * CONFIG.stars.smoothing;
             if (Math.abs(target - current) < 0.0005) current = target;
 
@@ -182,6 +406,7 @@
 
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", onScroll);
+        onEffectsChange((on) => { if (on) onScroll(); });   // رجوع التشغيل: تكمل من مكانها
         target = current = getProgress();
         render();
     }
@@ -472,6 +697,7 @@
         // كل طبقة بتطلع لفوق بنسبة من سكرول الصفحة (أبطأ منها) عشان تبان بعيدة
         const render = () => {
             frameId = 0;
+            if (!effectsEnabled) return;                 // متوقفة بالزر: الفضاء ثابت
             current += (target - current) * settings.smoothing;
             if (Math.abs(target - current) < 0.2) current = target;
 
@@ -488,8 +714,46 @@
         };
 
         window.addEventListener("scroll", onScroll, { passive: true });
+        onEffectsChange((on) => { if (on) onScroll(); });   // رجوع التشغيل: تكمل من مكانها
         render();
     }
+
+    /* ======================================================================
+       2-ج) زر إيقاف / تشغيل التأثير (ثابت تحت يمين الشاشة في كل الصفحات)
+       - الصفحات التقنية: بيوقف الأرقام ومقتطفات الكود
+       - صفحة التواصل: بيوقف حركة المجرة وزحل والنجوم (بتفضل ظاهرة وثابتة)
+       ====================================================================== */
+    function initEffectsToggle() {
+        const targets = document.querySelectorAll(".tech-bg, .cosmos, .stars");
+        if (!targets.length) return;
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "tech-bg-toggle";
+        toggle.innerHTML = '<i class="fa-solid fa-circle-pause" aria-hidden="true"></i>';
+        const icon = toggle.querySelector("i");
+        document.body.appendChild(toggle);
+
+        const apply = () => {
+            targets.forEach((element) => element.classList.toggle("is-off", !effectsEnabled));
+            toggle.classList.toggle("is-off", !effectsEnabled);
+            toggle.setAttribute("aria-pressed", String(effectsEnabled));
+            icon.className = effectsEnabled ? "fa-solid fa-circle-pause" : "fa-solid fa-circle-play";   // إيقاف مؤقت / تشغيل زي الفيديو
+            const label = effectsEnabled ? "إيقاف التأثير" : "تشغيل التأثير";
+            toggle.setAttribute("aria-label", label);
+            toggle.title = label;
+        };
+
+        toggle.addEventListener("click", () => {
+            effectsEnabled = !effectsEnabled;
+            try { localStorage.setItem(EFFECTS_STORAGE_KEY, effectsEnabled ? "1" : "0"); } catch (error) { /* تجاهل */ }
+            apply();
+            effectsListeners.forEach((listener) => listener(effectsEnabled));
+        });
+
+        apply();
+    }
+
 
     /* ======================================================================
        3) الهيرو + السكرول الناعم
@@ -502,7 +766,15 @@
         if (!hero) return;                      // صفحة التواصل مفيهاش هيرو
         if (reducedMotionQuery.matches) return; // تقليل الحركة: سكرول عادي بدون تأثيرات
 
-        const { scrollSmoothness, heroSmoothness, wheelMultiplier, heroDistance: heroDistanceRatio } = CONFIG.scroll;
+        const { heroFade, scrollSmoothness, heroSmoothness, wheelMultiplier, heroDistance: heroDistanceRatio } = CONFIG.scroll;
+
+        // تقدّم الهيرو من مكان السكرول (0 دايمًا لو الاختفاء مقفول)
+        // مسافة الاختفاء الفعلية: متتعداش أقصى سكرول متاح دلوقتي (بتتحسب لحظيًا لأن طول الصفحة بيتغير مع أنيميشن ظهور الكروت)
+        // فلو الصفحة قصيرة، الصورة بتتبلور وتصغر وتختفي تمامًا عند آخر سكرول بدل ما تفضل ظاهرة
+        // (بنحسبها من طول الـ layout الفعلي مش scrollHeight، لأن حركات الـ transform بتزوّد scrollHeight مؤقتًا)
+        const getLayoutMaxScroll = () => document.body.offsetHeight - window.innerHeight;
+        const getHeroDistance = () => Math.max(1, Math.min(heroDistance, getLayoutMaxScroll()));
+        const getHeroTarget = () => (heroFade ? clamp(window.scrollY / getHeroDistance()) : 0);
 
         /* ---------- الحالة ---------- */
         let heroDistance = 1;               // مسافة السكرول اللي الهيرو بيختفي فيها (بالبكسل)
@@ -526,21 +798,19 @@
             if (Math.abs(progress - lastApplied) < 0.00005) return;
             lastApplied = progress;
 
-            // الأقرب للمحتوى القادم من تحت يختفي أول: الوصف ← العنوان ← الدائرة والصورة
-            const subtitle = mapRange(progress, 0.00, 0.62);
-            const title = mapRange(progress, 0.08, 0.72);
-            const portrait = mapRange(progress, 0.16, 1.00);
+            // النص والصورة بنفس السرعة (أبطأ): الوصف ← العنوان ← الصورة (الصورة بتتبلور وتختفي بس من غير ما تصغر)
+            const subtitle = mapRange(progress, 0.00, 0.70);
+            const title = mapRange(progress, 0.05, 0.75);
+            const portrait = mapRange(progress, 0.05, 0.75);
 
-            // الأيقونات ترجع للدائرة بدري، وبعدين تتلاشى (بالشفافية فقط) وهي جوه
-            const iconsRetract = mapRange(progress, 0.00, 0.50);
-            const iconsFade = mapRange(progress, 0.20, 0.40);
+            // الأرقام ومقتطفات الكود في الخلفية ظاهرة دايمًا (مش بتختفي مع السكرول)
+            const effects = 0;
 
             const style = hero.style;
             style.setProperty("--subtitle-progress", subtitle.toFixed(4));
             style.setProperty("--title-progress", title.toFixed(4));
             style.setProperty("--portrait-progress", portrait.toFixed(4));
-            style.setProperty("--icons-retract", iconsRetract.toFixed(4));
-            style.setProperty("--icons-fade", iconsFade.toFixed(4));
+            document.documentElement.style.setProperty("--fx-fade", effects.toFixed(4));
             hero.classList.toggle("is-gone", progress >= 0.999);
         };
 
@@ -549,13 +819,6 @@
             frameId = 0;
             const deltaTime = Math.min((now - (lastTime || now)) / 1000, 0.05);
             lastTime = now;
-
-            // التأثيرات اتوقفت: نوقف السكرول الناعم وحركة الهيرو فورًا
-            if (effectsAreOff()) {
-                wheelActive = false;
-                lastTime = 0;
-                return;
-            }
 
             // 1) سكرول ناعم بقصور ذاتي
             if (wheelActive) {
@@ -571,7 +834,7 @@
             }
 
             // 2) تقدّم الهيرو بقصور ذاتي (شغال مع الماوس واللمس والكيبورد)
-            const heroTarget = clamp(window.scrollY / heroDistance);
+            const heroTarget = getHeroTarget();
             const heroDifference = heroTarget - heroCurrent;
             if (Math.abs(heroDifference) < 0.0004) {
                 heroCurrent = heroTarget;
@@ -594,7 +857,6 @@
 
         /* ---------- الأحداث ---------- */
         window.addEventListener("wheel", (event) => {
-            if (effectsAreOff()) return;                                          // التأثيرات متوقفة: سكرول عادي
             if (event.ctrlKey || event.defaultPrevented) return;                  // زووم
             if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;          // سكرول أفقي (مثلًا سلايدر المشاريع)
 
@@ -624,21 +886,16 @@
             wake();
         }, { passive: true });
 
-        // تشغيل التأثيرات تاني: نزامن المكان الحالي ونكمل
-        window.addEventListener("effectschange", () => {
-            scrollTarget = scrollCurrent = lastSet = window.scrollY;
-            wheelActive = false;
-            heroCurrent = clamp(window.scrollY / heroDistance);
-            apply(heroCurrent);
-            wake();
-        });
-
         window.addEventListener("resize", measure);
         window.addEventListener("load", measure);
-        if ("ResizeObserver" in window) new ResizeObserver(measure).observe(hero);
+        if ("ResizeObserver" in window) {
+            const observer = new ResizeObserver(measure);
+            observer.observe(hero);
+            observer.observe(document.body);        // تغيّر طول الصفحة (تحميل صور الكورسات مثلًا)
+        }
 
         measure();
-        heroCurrent = clamp(window.scrollY / heroDistance);
+        heroCurrent = getHeroTarget();
         apply(heroCurrent);
     }
 
@@ -676,18 +933,27 @@
 
 
     /* ======================================================================
-       5) الثيم + الأزرار العائمة
+       5) الثيم
+       - زر الثيم (في الهيدر، أو الأزرار العائمة في المنصة) بيبدّل الفاتح والداكن
+       - لحظة الضغط بنضيف الكلاس theme-switching عشان كل العناصر تنتقل بنفس المدة بالظبط
        ====================================================================== */
-    function initThemeAndToolbar() {
+    function initTheme() {
         const root = document.documentElement;
         const themeButton = document.querySelector("[data-action='toggle-theme']");
+        let switchTimer = 0;
 
         // تفعيل الثيم الداكن أو الفاتح وتحديث الزر وحفظ الاختيار
-        const setTheme = (isDark) => {
+        // animate = true لما المستخدم يضغط (عشان الانتقال يشتغل)، والاسترجاع المحفوظ بيكون فوري
+        const setTheme = (isDark, animate = false) => {
+            if (animate && !reducedMotionQuery.matches) {
+                root.classList.add("theme-switching");
+                clearTimeout(switchTimer);
+                switchTimer = setTimeout(() => root.classList.remove("theme-switching"), CONFIG.themeDurationMs + 80);
+            }
             root.classList.toggle("theme-dark", isDark);
 
             if (themeButton) {
-                const icon = themeButton.querySelector("i");
+                const icon = themeButton.querySelector("i");   // الأيقونة موجودة في المنصة بس (الهيدر فيه دايرتين)
                 if (icon) icon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
                 themeButton.setAttribute("aria-label", isDark ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن");
                 themeButton.title = isDark ? "الوضع الفاتح" : "الوضع الداكن";
@@ -707,50 +973,9 @@
 
         // تبديل الثيم عند الضغط
         themeButton?.addEventListener("click", () => {
-            setTheme(!root.classList.contains("theme-dark"));
-        });
-
-        // زر إيقاف/تشغيل التأثيرات
-        initEffectsToggle();
-    }
-
-    /* إيقاف/تشغيل كل التأثيرات: السكرول الناعم + الحركات + التدرجات (الشكل في style.css تحت .no-effects) */
-    function initEffectsToggle() {
-        const root = document.documentElement;
-        const button = document.querySelector("[data-action='toggle-effects']");
-
-        const setEffectsOff = (isOff) => {
-            root.classList.toggle("no-effects", isOff);
-
-            if (button) {
-                const icon = button.querySelector("i");
-                if (icon) icon.className = isOff ? "fa-solid fa-circle-play" : "fa-solid fa-circle-pause";
-                button.setAttribute("aria-pressed", String(isOff));
-                button.setAttribute("aria-label", isOff ? "تشغيل التأثيرات" : "إيقاف التأثيرات");
-                button.title = isOff ? "تشغيل التأثيرات" : "إيقاف التأثيرات";
-            }
-
-            // نبلّغ باقي الأكواد (الهيرو) عشان ترجع/توقف حسب الحالة
-            window.dispatchEvent(new Event("effectschange"));
-
-            try {
-                if (isOff) localStorage.setItem(CONFIG.effectsStorageKey, "1");
-                else localStorage.removeItem(CONFIG.effectsStorageKey);
-            } catch (_) { /* التخزين غير متاح: نكمل بدون حفظ */ }
-        };
-
-        // استرجاع الحالة المحفوظة
-        let savedOff = false;
-        try {
-            savedOff = localStorage.getItem(CONFIG.effectsStorageKey) === "1";
-        } catch (_) { /* التخزين غير متاح */ }
-        if (savedOff) setEffectsOff(true);
-
-        button?.addEventListener("click", () => {
-            setEffectsOff(!effectsAreOff());
+            setTheme(!root.classList.contains("theme-dark"), true);
         });
     }
-
 
     /* ======================================================================
        6) ظهور العناصر عند الوصول إليها بالسكرول (بيضيف الكلاس is-visible)
@@ -848,7 +1073,7 @@
             const isRtl = getComputedStyle(viewport).direction === "rtl";
             viewport.scrollTo({
                 left: isRtl ? -position : position,
-                behavior: (reducedMotionQuery.matches || effectsAreOff()) ? "auto" : "smooth"
+                behavior: reducedMotionQuery.matches ? "auto" : "smooth"
             });
         };
 
@@ -904,12 +1129,14 @@
     /* ======================================================================
        8) التشغيل
        ====================================================================== */
-    initThemeAndToolbar();
+    initTheme();
     initNavigation();
     initScrollReveal();
     initProjectsSlider();
     initScrollHint();
+    initEffectsToggle();
     initCosmos();
     initStars();
+    initTechBackground();
     initHeroScroll();
 })();
