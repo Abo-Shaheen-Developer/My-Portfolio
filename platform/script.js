@@ -86,6 +86,12 @@
     };
 
 
+    // إخفاء / إظهار الخلفية التقنية (الزر الزجاجي: الصفحة الرئيسية والمنصة بس)
+    let effectsHidden = false;
+    const effectsListeners = [];
+    const onEffectsChange = (listener) => effectsListeners.push(listener);
+
+
     /* ======================================================================
        2) الخلفية التقنية: أرقام 0 و 1 نازلة ببطء على canvas
        - كل عمود له سرعة وطول وبداية مختلفة، ورأس العمود هو الأسطع والباقي بيخفت
@@ -238,6 +244,7 @@
         };
 
         const start = () => {
+            if (effectsHidden) return;                   // مخفية بالزر: مفيش رسم
             if (reducedMotionQuery.matches) {
                 draw();                                  // تقليل الحركة: إطار ثابت
                 return;
@@ -267,6 +274,9 @@
 
         document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
+        // زر الإيقاف / التشغيل
+        onEffectsChange((hidden) => (hidden ? stop() : start()));
+
         let resizeTimer = 0;
         window.addEventListener("resize", () => {
             clearTimeout(resizeTimer);
@@ -284,6 +294,41 @@
         } else {
             start();
         }
+    }
+
+
+    /* ======================================================================
+       2-ب) زر إخفاء / إظهار الخلفية التقنية (زجاجي، تحت يمين الشاشة)
+       - بيخفي الأرقام ومقتطفات الكود (والشبكة والإضاءة بتفضل)
+       - مش بيظهر في صفحات التواصل
+       ====================================================================== */
+    function initEffectsToggle() {
+        const target = document.querySelector(".tech-bg");
+        if (!target || document.body.dataset.page === "contact") return;
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "tech-bg-toggle";
+        toggle.innerHTML = '<i class="fa-solid fa-circle-pause" aria-hidden="true"></i>';
+        const icon = toggle.querySelector("i");
+        document.body.appendChild(toggle);
+
+        const apply = () => {
+            target.classList.toggle("is-hidden", effectsHidden);
+            toggle.classList.toggle("is-hidden", effectsHidden);
+            icon.className = effectsHidden ? "fa-solid fa-circle-play" : "fa-solid fa-circle-pause";   // زي زر الفيديو
+            const label = effectsHidden ? "تشغيل التأثير" : "إيقاف التأثير";
+            toggle.setAttribute("aria-label", label);
+            toggle.title = label;
+        };
+
+        toggle.addEventListener("click", () => {
+            effectsHidden = !effectsHidden;
+            apply();
+            effectsListeners.forEach((listener) => listener(effectsHidden));
+        });
+
+        apply();
     }
 
 
@@ -335,14 +380,10 @@
             const title = mapRange(progress, 0.05, 0.75);
             const portrait = mapRange(progress, 0.05, 0.75);
 
-            // الأرقام ومقتطفات الكود في الخلفية بتختفي بسرعة أكبر بكتير
-            const effects = mapRange(progress, 0.00, 0.18);
-
             const style = hero.style;
             style.setProperty("--subtitle-progress", subtitle.toFixed(4));
             style.setProperty("--title-progress", title.toFixed(4));
             style.setProperty("--portrait-progress", portrait.toFixed(4));
-            document.documentElement.style.setProperty("--fx-fade", effects.toFixed(4));
             hero.classList.toggle("is-gone", progress >= 0.999);
         };
 
@@ -681,6 +722,7 @@
     initCourseImages();
     initProjectsSlider();
     initScrollHint();
+    initEffectsToggle();
     initTechBackground();
     initHeroScroll();
 })();

@@ -1787,3 +1787,54 @@ html.theme-dark .card {
         opacity: var(--hi);                              /* ظاهرة */
     }
 }
+
+/* ==========================================================================
+   زر إخفاء / إظهار الخلفية التقنية (زجاجي، ثابت تحت يمين الشاشة)
+   ========================================================================== */
+.tech-bg__fx {
+    transition: opacity .5s ease;                        /* اختفاء وظهور بنعومة */
+}
+
+.tech-bg.is-hidden .tech-bg__fx {
+    opacity: 0;                                          /* الأرقام ومقتطفات الكود مخفية */
+}
+
+.tech-bg.is-hidden .tech-bg__fx * {
+    animation-play-state: paused;                        /* توفير للجهاز وهي مخفية */
+}
+
+.tech-bg-toggle {
+    position: fixed;                                     /* ثابت على الصفحة */
+    right: 16px;                                         /* يمين الشاشة */
+    bottom: 16px;                                        /* تحت الشاشة */
+    z-index: 50;                                         /* فوق كل المحتوى */
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: rgba(255, 255, 255, .92);                     /* أيقونة بيضاء هادية */
+    font-size: 20px;
+    background: rgba(255, 255, 255, .12);                /* زجاج شفاف (بدون أزرق) */
+    border: var(--glass-border);                         /* نفس حدود زجاج الموقع */
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);           /* تغبيش اللي ورا الزر */
+    border-radius: 50%;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .28);
+    cursor: pointer;
+    transition: transform .25s var(--ease-out), background-color .25s ease;
+}
+
+.tech-bg-toggle:hover {
+    background: rgba(255, 255, 255, .2);
+    transform: translateY(-2px) scale(1.06);
+}
+
+.tech-bg-toggle:active {
+    transform: scale(.94);
+}
+
+.tech-bg-toggle:focus-visible {
+    outline: 2px solid #7b9cff;
+    outline-offset: 3px;
+}
